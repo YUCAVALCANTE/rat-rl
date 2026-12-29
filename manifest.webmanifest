@@ -1,0 +1,16 @@
+{
+  "name": "Rat.rl · Code Fauna",
+  "short_name": "Rat.rl",
+  "start_url": "/rat-rl/",
+  "scope": "/rat-rl/",
+  "display": "standalone",
+  "background_color": "#f6ecd6",
+  "theme_color": "#f6ecd6",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
