@@ -62,7 +62,7 @@ const testes = {
     const nuvem = {}, outro = await abrir(await aparelho(nuvem), true), p = await abrir(await aparelho(nuvem), true);
     await concluir(outro, UM); await espera(() => feitas(nuvem.dados) === '1'); await p.reload(); await p.locator('.conta-btn.dentro').first().waitFor(); await espera(async () => await local(p) === '1');
     await p.getByRole('button', { name: /Ajustes/ }).first().click(); const perigo = p.locator('dialog[open] .perigo, dialog[open] button:has-text("Apagar meu progresso")').first(); ok(/na conta/.test(await perigo.textContent()), 'conectado, o botão diz que apaga também a conta');
-    await perigo.click(); await perigo.click(); ok(await espera(() => feitas(nuvem.dados) === ''), 'apagar: a conta fica vazia');
+    await perigo.click(); await p.locator('.aj-apagar .perigo').click(); ok(await espera(() => feitas(nuvem.dados) === ''), 'apagar: a conta fica vazia');
     await concluir(outro, DOIS); await outro.waitForTimeout(1800); ok(feitas(nuvem.dados) === '2', `apagar: outro aparelho aberto não traz de volta o que foi apagado (${feitas(nuvem.dados)})`);
   },
   async apagarSemInternet() {

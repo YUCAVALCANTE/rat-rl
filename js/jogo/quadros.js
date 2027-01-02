@@ -77,7 +77,7 @@ export function codigo(ex) {
   let ult = null, rodando = false, abriu = false, falhas = 0;
   const painel = h('div', { class: 'cd-painel' }), estado = h('p', { class: 'cd-estado', role: 'status' });
   const ed = criarEditor({ codigo: ex.rascunho?.ler() || tx(ex.inicial), rotulo: L(`Editor de Python: ${tx(ex.arquivo)}`, `Python editor: ${tx(ex.arquivo)}`), aoMudar: x => { ex.rascunho?.guardar(x === tx(ex.inicial) ? null : x); if (ult) { painel.classList.add('velha'); ult = null; } } });
-  const bRodar = h('button', { type: 'button', class: 'btn tinta cd-rodar', onclick: () => (rodando ? (abriu ? parar() : desistir()) : executa()) }, L('Rodar', 'Run'));
+  const bRodar = h('button', { type: 'button', class: 'btn tinta cd-rodar', onclick: e => (rodando ? e.detail > 1 || (abriu ? parar() : desistir()) : executa()) }, L('Rodar', 'Run'));
   function espera(txt, extra) { limpar(estado).append(txt, extra || ''); }
   async function executa() {
     if (rodando) return null;
@@ -104,6 +104,7 @@ export function codigo(ex) {
   return {
     el: h('div', { class: 'cd' }, ex.cola ? h('details', { class: 'cd-cola', open: true }, h('summary', {}, L('Ferramentas deste exercício', 'Tools for this exercise')), h('dl', {}, ex.cola.map(([c, d]) => h('div', {}, h('dt', {}, h('code', {}, tx(c))), h('dd', {}, tx(d)))))) : null, ex.fixo ? quadroCodigo({ arquivo: ex.fixo.arquivo, codigo: ex.fixo.codigo }) : null, h('div', { class: 'quadro q-editor' }, h('p', { class: 'q-tit' }, h('code', {}, tx(ex.arquivo)), h('small', {}, L('você escreve aqui', 'you write here'))), ed.el, h('div', { class: 'cd-pe' }, bRodar, estado)), painel),
     focar: () => ed.area, valores: () => ed.valor,
+    escrever(v) { if (ed.area.readOnly) return; ed.valor = v; ex.rascunho?.guardar(v); ult = null; limpar(painel); espera(''); },
     recomecar: h('button', { type: 'button', class: 'btn vazado', onclick: () => { if (!ed.area.readOnly) { ed.valor = tx(ex.inicial); ex.rascunho?.guardar(null); limpar(painel); espera(''); } } }, L('Recomeçar', 'Start over')),
     async conferir() {
       let r = ult?.casos ? ult : await executa();

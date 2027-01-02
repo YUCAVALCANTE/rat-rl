@@ -30,6 +30,26 @@ const testes = {
     ok(await p.locator('.retorno.ok').count() === 1, 'clique duplo em Verificar não pula a explicação');
     await p.waitForTimeout(120); ok((await p.locator('#anuncio').textContent()).length > 20, 'o retorno é anunciado ao leitor de tela');
   },
+  async apagarDuplo() {
+    const p = await pagina(['m01a']), feitas = () => p.evaluate(k => Object.keys(JSON.parse(localStorage.getItem(k)).missoes).length, CHAVE);
+    await p.getByRole('button', { name: /Ajustes/ }).first().click(); await p.locator('.ajustes .perigo').dblclick(); await p.waitForTimeout(150);
+    ok(await feitas() === 1, 'clique duplo em apagar não apaga o progresso'); const q = p.locator('.aj-apagar');
+    if (!await q.count()) await p.locator('.ajustes .perigo').click(); await q.getByRole('button', { name: 'Apagar tudo' }).click(); await p.waitForTimeout(150); ok(await feitas() === 0, 'confirmar apaga');
+  },
+  async marcaSemChute() {
+    for (const [erros, quer] of [[1, 3], [3, 2]]) {
+      const p = await pagina(C.ordem, { passo: { m01a: 2 } }); await ir(p, '#/missao/m01a');
+      const d = await p.evaluate(async ([C, erros]) => { const E = await import('./js/jogo/estado.js'), P = await import('./js/jogo/progresso.js'), n = C.missoes.m01a.etapas.length;
+        for (let i = 0; i < n; i++) E.registrarEtapa('m01a', i, { erro: i ? 0 : erros }); E.registrarEtapa('m01a', 0, { transf: true }); E.concluirMissao('m01a'); return P.dominio(C, 'm01a'); }, [{ missoes: { m01a: C.missoes.m01a } }, erros]);
+      ok(d === quer, `${erros} erro(s) em pergunta dá marca ${d}, esperado ${quer}`);
+    }
+  },
+  async solucaoNoPython() {
+    const i = C.ordem.find(x => C.missoes[x].etapas.some(e => e.tipo === 'codigo')), ex = C.missoes[i].etapas.find(e => e.tipo === 'codigo'), k = C.missoes[i].etapas.indexOf(ex) + 1;
+    const p = await pagina(C.ordem, { passo: { [i]: k } }); await ir(p, `#/missao/${i}`);
+    for (let j = 0; j <= ex.pistas.length; j++) await p.locator('.piso-botoes .btn').first().click();
+    await p.getByRole('button', { name: 'Copiar para o editor' }).click(); ok(await p.locator('.ed-area').inputValue() === ex.solucao.pt, 'quem trava no Python leva a solução para o editor');
+  },
   async enderecos() {
     const p = await pagina([]); const n = await p.evaluate(() => history.length);
     for (const [h, r] of [['#/mundo/5', /coberta/], ['#/missao/m05b', /fechada/], ['#/missao/xyz', /nenhuma missão/], ['#/mundo/99', /nenhuma máquina/], ['#/missao/constructor', /nenhuma missão/]]) { await p.evaluate(x => { location.hash = x; }, h); await p.locator('.aviso-pano', { hasText: r }).waitFor().then(() => ok(true), () => ok(false, `${h} explica por que voltou`)); }

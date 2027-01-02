@@ -2,6 +2,7 @@
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado  #/oficina  #/rato  #/fontes
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo, NOME_MUNDO } from './i18n.js';
 import { h, rico, fala, anunciar, limpar, rodape, cena, maquina, bicho } from './ui.js';
+import { soltar } from './python.js';
 import * as E from './estado.js';
 import { ratVivo } from './mascote.js';
 import { icone } from './icones.js';
@@ -53,10 +54,12 @@ function abrirAjustes() {
     c.checked = chave === 'animacoes' ? !document.documentElement.classList.contains('sem-movimento') : chave === 'somBicho' ? vozLigada() : a[chave] !== false && !!a[chave];
     return h('div', { class: 'aj-linha' }, h('label', { for: id }, rot), c, desc ? h('p', { class: 'small' }, desc) : null);
   };
-  let confirmar = false;
+  // a confirmação troca o botão por dois; no lugar do primeiro fica "Cancelar", então um duplo clique nunca apaga
   const apagar = h('button', { type: 'button', class: 'btn vazado perigo', onclick: () => {
-    if (!confirmar) { confirmar = true; apagar.textContent = t('apagarQ'); return; }
-    E.limparProgresso(usuario()?.id); anunciar(t('apagado')); fechar(); rota();
+    const cancelar = h('button', { type: 'button', class: 'btn vazado', onclick: () => { caixa.replaceWith(apagar); apagar.focus(); } }, L('Cancelar', 'Cancel'));
+    const caixa = h('div', { class: 'aj-apagar', role: 'group', 'aria-labelledby': 'aj-q' }, h('p', { id: 'aj-q' }, L('Apagar todo o progresso do Rat.rl? Não dá para desfazer.', 'Delete all your Rat.rl progress? This can\'t be undone.')), h('p', { class: 'acoes esq' }, cancelar,
+      h('button', { type: 'button', class: 'btn perigo', onclick: e => { if (e.detail > 1) return; E.limparProgresso(usuario()?.id); anunciar(t('apagado')); fechar(); rota(); } }, L('Apagar tudo', 'Delete everything'))));
+    apagar.replaceWith(caixa); cancelar.focus();
   } }, usuario() ? L('Apagar meu progresso neste aparelho e na conta', 'Delete my progress on this device and in the account') : t('apagar'));
   const dlg = h('dialog', { class: 'ajustes', 'aria-labelledby': 'aj-t' },
     h('div', { class: 'aj-cab' }, h('h2', { id: 'aj-t' }, t('ajustes')), h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
@@ -229,7 +232,7 @@ async function iniciar() {
   aplicarAjustes();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', aplicarAjustes);
   await baixar();
-  addEventListener('hashchange', rota);
+  addEventListener('hashchange', () => { soltar(); rota(); });
   iniciarMetricas();
   rota();
   E.quandoNaoGuardar(semGuardar); if (!E.armazenamentoOk()) semGuardar(); else E.provarArmazenamento();

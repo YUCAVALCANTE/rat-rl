@@ -22,13 +22,13 @@ export function proximaMissao(C) {
   if (ult && C.missoes[ult] && !feita(ult) && (E.estado().missoes[ult]?.passo || 0) > 0) return ult;
   return C.ordem.find(id => !feita(id) && liberada(C, id)) || null;
 }
-// Marca da missão: 1 com o raciocínio pronto, 2 sem ver o raciocínio, 3 tudo sem pedir dica, até o caso novo (a dica que vem com o erro não conta)
+// Marca da missão: 1 com o raciocínio pronto, 2 sem ver o raciocínio, 3 tudo sem pedir dica, até o caso novo, com no máximo um erro (a dica que vem com o erro não conta, nem o erro onde tentar é jogar)
 export function dominio(C, id) {
   const m = E.estado().missoes[id], mi = C.missoes[id];
   if (!m?.concluida) return 0;
   const etapas = mi.etapas.map((_, i) => m.etapas?.[i]);
   if (etapas.some(e => !e || e.demo)) return 1;
-  if (!m.transf || [...etapas, m.transf].some(e => e.demo || e.pista > 0)) return 2;
+  if (!m.transf || [...etapas, m.transf].some(e => e.demo || e.pista > 0) || [...etapas, m.transf].reduce((s, e) => s + (e.erro || 0), 0) > 1) return 2;
   return 3;
 }
 export const totalFeitas = C => C.ordem.filter(feita).length;
