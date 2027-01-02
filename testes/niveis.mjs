@@ -12,6 +12,10 @@ let falhas = 0;
 const ok = (c, m) => { if (!c) falhas++; console.log(c ? '  ok ' : '  FALHOU', m); };
 const parte = LIMIARES.at(-1) / total;
 ok(parte >= 0.85 && parte <= 0.97, `o último nível chega com ${Math.round(parte * 100)}% da campanha (${LIMIARES.at(-1)} de ${total} XP)`);
+// quem tira a marca máxima em tudo ganha bônus: nem assim o último nível pode chegar cedo
+const bonus = Object.fromEntries([...regras.match(/BONUS = \{([^}]*)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(m => [m[1], +m[2]])); let soma = 0, chega = 0;
+C.ordem.forEach((id, i) => { const m = C.missoes[id]; soma += m.etapas.length * xp('XP_ETAPA', 'etapa') + (m.transf ? xp('XP_TRANSF', 'transf') : 0) + xp('XP_MISSAO', 'missao') + bonus.marca + (m.desafio ? bonus.desafio : 0); if (!chega && soma >= LIMIARES.at(-1)) chega = i + 1; });
+ok(chega / C.ordem.length >= 0.85, `com marca máxima em tudo, o último nível chega na missão ${chega} de ${C.ordem.length}`);
 ok(LIMIARES.every((l, i) => !i || l > LIMIARES[i - 1]), 'os limiares só crescem');
 ok(LIMIARES.slice(0, 7).join() === '0,60,160,320,560,900,1360', 'os sete primeiros níveis não mudaram');
 LIMIARES.forEach((_, i) => ok((textos.match(new RegExp(`nivelNome${i + 1}:`, 'g')) || []).length === 2, `o nível ${i + 1} tem nome em português e em inglês`));

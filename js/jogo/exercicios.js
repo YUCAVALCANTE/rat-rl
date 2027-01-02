@@ -179,7 +179,7 @@ const TIPOS = {
   cacar, codigo, bancada, maquinas, jogar, politica, valores, contas, preferir, montar,
   numero(ex) {
     const id = novoId('num');
-    const inp = h('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo', placeholder: L('digite um número', 'type a number') });
+    const inp = h('input', { id, type: 'text', inputmode: ex.resposta < 0 ? null : 'decimal', autocomplete: 'off', class: 'num-campo', placeholder: L('digite um número', 'type a number') });
     return {
       el: h('p', { class: 'num-linha tampo' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')), h('span', { class: 'num-caixa' }, inp, ex.unidade ? h('span', { class: 'num-un' }, tx(ex.unidade)) : null)),
       focar: () => inp,

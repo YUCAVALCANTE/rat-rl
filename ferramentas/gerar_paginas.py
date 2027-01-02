@@ -115,6 +115,7 @@ saida["index.html"] = cabeca("", "", "Curso de aprendizado por reforço grátis 
   </div>
 </main>
 <noscript><p class="carregando">O jogo precisa de JavaScript. As <a href="aulas/">aulas para ler</a> funcionam sem ele.</p></noscript>
+<p id="anuncio" class="visualmente-oculto" role="status" aria-live="polite"></p>
 <script type="module" src="js/jogo/app.js"></script>
 </body>
 </html>

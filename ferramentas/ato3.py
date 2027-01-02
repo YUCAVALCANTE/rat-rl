@@ -162,7 +162,8 @@ def vantagens(recompensas, valores, valor_final, gama):
     return recompensas
 """, [caso(L("Uma jogada: r + γ × depois − esperado", "One move: r + γ × after − expected"), "def test_uma():\n    assert vantagens([2], [5], 8, 0.5) == [1]"),
       caso(L("Cada jogada usa o valor da seguinte", "Each move uses the next one's value"), "def test_duas():\n    assert vantagens([-1, 9], [7, 9], 0, 1) == [1, 0]", porque=L("Para a jogada i, o “depois” é `valores[i + 1]`. Para a última, é `valor_final`.", "For move i, the “after” is `valores[i + 1]`. For the last, it's `valor_final`.")),
-      caso(L("Se tudo sai como o crítico previu, a vantagem é zero", "If all goes as the critic predicted, the advantage is zero"), "def test_zero():\n    assert vantagens([1, 1, 1], [3, 2, 1], 0, 1) == [0, 0, 0]")], """
+      caso(L("Se tudo sai como o crítico previu, a vantagem é zero", "If all goes as the critic predicted, the advantage is zero"), "def test_zero():\n    assert vantagens([1, 1, 1], [3, 2, 1], 0, 1) == [0, 0, 0]"),
+      caso(L("O prêmio que vem depois não entra inteiro na primeira jogada", "The prize that comes later doesn't go whole into the first move"), "def test_futuro():\n    assert vantagens([0, 10], [5, 5], 0, 1) == [0, 5]", porque=L("Some só a recompensa desta jogada e o valor do estado seguinte. Somar tudo o que veio até o fim é o retorno do Monte Carlo, e não o erro TD.", "Add only this move's reward and the value of the next state. Adding everything up to the end is the Monte Carlo return, not the TD error."))], """
 def vantagens(recompensas, valores, valor_final, gama):
     depois = valores[1:] + [valor_final]
     lista = []

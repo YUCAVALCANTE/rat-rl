@@ -14,7 +14,9 @@ import { casa, seta, desenharMesa, legendaMesa, nomeCasa, nomePeca, SETA_NOME, b
 
 let serie = 0;
 const botao = (rot, cls, fn, at = {}) => h('button', { type: 'button', class: `btn ${cls}`, onclick: fn, ...at }, rot);
-const lerNumero = x => { const b = x.replace(/\s/g, '').replace('−', '-').replace('%', ''); return /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(b) ? parseFloat(b.replace(',', '.')) : NaN; };
+/** o teclado decimal do iPhone não tem o sinal de menos: se alguma resposta é negativa, abre o teclado comum */
+const teclado = vs => (vs.some(v => v < 0) ? null : 'decimal');
+const lerNumero = x => { const b = x.replace(/\s/g, '').replace('−', '-').replace('%', ''); const f = /^([-+]?\d+)\/(\d+)$/.exec(b); if (f && +f[2]) return f[1] / f[2]; return /^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(b) ? parseFloat(b.replace(',', '.')) : NaN; };
 export { lerNumero };
 
 // ---------- máquinas ----------
@@ -108,7 +110,7 @@ export function politica(ex) {
 export function respostasValores(ex) { const m = montarMesa({ mesa: ex.mesa }), V = ex.pol ? M.avaliarPolitica(m, ex.pol, ex.gama ?? 0.9) : M.iterarValor(m, ex.gama ?? 0.9, ex.voltas ?? 5000).V; return { m, V }; }
 export function valores(ex) {
   const { m, V } = respostasValores(ex), g = h('div', { class: 'mesa-casas' }), ins = {}, alvo = new Set(ex.casas); g.style.setProperty('--col', m.W);
-  m.T.forEach((t, s) => { if (alvo.has(s)) { const i = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'c-campo', 'aria-label': `${L('Valor da casa', 'Value of square')}: ${nomeCasa(m, s)}`, oninput: () => i.classList.remove('certa', 'errada') }); ins[s] = i; g.append(casa(m, s, { pol: ex.pol }, i)); } else g.append(casa(m, s, { V: ex.mostra === false ? null : V.map((v, k) => (m.T[k] ? v : null)), pol: ex.pol })); });
+  m.T.forEach((t, s) => { if (alvo.has(s)) { const i = h('input', { type: 'text', inputmode: teclado(ex.casas.map(c => V[c])), autocomplete: 'off', class: 'c-campo', 'aria-label': `${L('Valor da casa', 'Value of square')}: ${nomeCasa(m, s)}`, oninput: () => i.classList.remove('certa', 'errada') }); ins[s] = i; g.append(casa(m, s, { pol: ex.pol }, i)); } else g.append(casa(m, s, { V: ex.mostra === false ? null : V.map((v, k) => (m.T[k] ? v : null)), pol: ex.pol })); });
   return {
     el: h('div', { class: 'valores tampo na-mesa' }, h('figure', { class: `mesa-rl w${m.W}` }, h('div', { class: 'mesa-borda' }, g)), h('div', { class: 'tp-lado' }, h('p', { class: 'instrucao' }, L('Escreva o valor das casas em branco. Os outros valores já estão na mesa.', 'Write the value of the blank squares. The other values are already on the table.')), legendaMesa(m))), focar: () => Object.values(ins)[0],
     conferir() {
@@ -122,11 +124,11 @@ export function valores(ex) {
 
 // ---------- contas ----------
 export function contas(ex) {
-  const n = ++serie, ins = ex.linhas.map((l, i) => h('input', { id: `ct${n}-${i}`, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo', oninput: e => e.target.closest('.ct-l').classList.remove('certa', 'errada') }));
+  const n = ++serie, ins = ex.linhas.map((l, i) => h('input', { id: `ct${n}-${i}`, type: 'text', inputmode: teclado(ex.linhas.map(x => x.v)), autocomplete: 'off', class: 'num-campo', oninput: e => e.target.closest('.ct-l').classList.remove('certa', 'errada') }));
   return {
     el: h('ul', { class: 'contas tampo' }, ex.linhas.map((l, i) => h('li', { class: 'ct-l' }, h('label', { for: `ct${n}-${i}` }, rico(l.rot, 'span')), h('span', { class: 'num-caixa' }, ins[i], l.unidade ? h('span', { class: 'num-un' }, tx(l.unidade)) : null)))), focar: () => ins[0],
     conferir() {
-      const v = ins.map(i => lerNumero(i.value)); if (v.some(x => !isFinite(x))) return { vazio: L('Preencha todas as linhas com um número.', 'Fill in every line with a number.') };
+      const v = ins.map(i => lerNumero(i.value)); if (v.some(x => !isFinite(x))) return { vazio: L('Preencha todas as linhas com um número, como 3 ou 0,5.', 'Fill in every line with a number, such as 3 or 0.5.') };
       const ok = ex.linhas.map((l, i) => Math.abs(v[i] - l.v) <= (l.tol ?? 0.006) + 1e-9); ins.forEach((i, k) => { const li = i.closest('.ct-l'); li.classList.remove('certa', 'errada'); li.classList.add(ok[k] ? 'certa' : 'errada'); i.setAttribute('aria-invalid', String(!ok[k])); }); const k = ok.indexOf(false);
       return k < 0 ? { ok: true } : { ok: false, quase: ok.filter(x => !x).length === 1, msg: L(`A linha ${k + 1} não confere.`, `Line ${k + 1} is off.`), porque: ex.linhas[k].porque, detalhe: `linha ${k + 1}` };
     },

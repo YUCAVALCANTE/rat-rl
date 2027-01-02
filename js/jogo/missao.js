@@ -12,7 +12,7 @@ import { ev } from './metricas.js';
 import { dominio, liberada } from './progresso.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
-const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25, BONUS = { marca: 15, desafio: 20 };
+const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25, BONUS = { marca: 5, desafio: 10 };
 const FALAS_OK = [
   () => L('Isso. E você sabe dizer por quê, que é a parte que conta.', 'That\'s it. And you can say why, which is the part that counts.'),
   () => L('Boa! Essa a bola não esquece.', 'Nice! The ball won\'t forget that one.'),
@@ -26,7 +26,7 @@ export function telaMissao(C, raiz, id, aoSalao) {
   const mundo = C.mundos[mi.mundo - 1], nn = String(mundo.numero).padStart(2, '0');
   const reg = E.missao(id);
   const passos = ['abertura', ...mi.etapas.map((_, i) => i), 'transf', 'regra'], total = passos.length;
-  let passo = Math.min(reg.passo || 0, total - 1), xpGanho = 0;
+  let passo = Math.min(reg.passo || 0, total - 1), xpGanho = 0; const nivelAntes = E.nivel().n;
   const retomou = passo > 0, ganhasAntes = idsGanhas(C, E.estado());
   const F = abrirFoco(raiz, { fechar: `#/mundo/${mundo.numero}` });
   const G = guia(limpar, rico), dizer = G.dizer, reagir = G.reagir;
@@ -66,7 +66,7 @@ export function telaMissao(C, raiz, id, aoSalao) {
     const certezaEl = lab ? null : h('fieldset', { class: 'certeza', hidden: true }, h('legend', {}, t('certeza')),
       [1, 2, 3].map(k => { const i = `cz-${k}`; return h('label', { for: i, class: 'cz' }, h('input', { type: 'radio', name: 'certeza', id: i, value: String(k), class: 'visualmente-oculto', onchange: () => { certeza = k; } }), h('span', {}, t(`certeza${k}`))); }));
     limpar(F.corpo).append(kicker(transf ? t('casoNovo') : null), rico(ex.enunciado, 'h1', { tabindex: '-1' }), transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
-      ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null, (ex.contexto || []).map(contexto), x.el,
+      h('details', { class: 'rever' }, h('summary', {}, L('Rever a ideia', 'See the idea again')), ricoBlocos(mi.ideia)), ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null, (ex.contexto || []).map(contexto), x.el,
       certezaEl, retorno);
     // a pergunta de certeza só aparece depois que a pessoa mexe na resposta (uma coisa de cada vez)
     if (certezaEl) ['change', 'input', 'click'].forEach(e => x.el.addEventListener(e, () => { if (!resolvido) certezaEl.hidden = false; }));
@@ -120,7 +120,7 @@ export function telaMissao(C, raiz, id, aoSalao) {
         retorno.className = 'retorno nao';
         const dar = pista === 0 && !['bancada', 'maquinas', 'jogar'].includes(ex.tipo); // nessas, o aviso do que falta já é a dica
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.quase ? t('quase') : t('ainda')), certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,
-          r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null, dar ? dica(0) : null);
+          r.porque ? rico(r.porque) : null, r.msg ? h('p', {}, r.msg) : null, dar ? [dica(0), h('p', { class: 'small' }, L('Esta dica veio com o erro e não tira nada da sua marca.', 'This hint came with the mistake and takes nothing off your mark.'))] : null);
         if (dar) { pista = 1; bDica.textContent = rotDica(); }
         dizer(L('Eu caí no ralo umas mil vezes. Leia o motivo e tente de novo.', 'I have gone down the drain about a thousand times. Read the reason and try again.')); reagir('preocupa'); som.erro();
       }
@@ -150,7 +150,7 @@ export function telaMissao(C, raiz, id, aoSalao) {
     limpar(F.corpo).append(h('div', { class: 'fim' },
       h('figure', { class: 'fim-cena', 'aria-hidden': 'true' }, cena(mundo.numero, feitas), bicho(quem, 'fim-bicho')),
       kicker(), h('h1', { tabindex: '-1' }, pronto ? L(`${nomeMundo(mundo.numero)}: máquina ligada!`, `${nomeMundo(mundo.numero)}: machine on!`) : t('fimTitulo')),
-      h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.'), bonus.map(([v, r]) => h('small', {}, L(` ${r}: +${v}`, ` ${r}: +${v}`)))), avisoNovas(novas),
+      h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.'), bonus.map(([v, r]) => h('small', {}, L(` ${r}: +${v}`, ` ${r}: +${v}`)))), avisoNovas(novas), subiu(),
       h('p', {}, pronto ? L('As três missões estão feitas. A máquina ligou inteira, e o vidro dela ilumina o salão.', 'All three missions are done. The whole machine is on, and its glass lights up the arcade.') : L(`${falta === 1 ? 'Falta uma missão' : `Faltam ${falta} missões`} para ligar esta máquina inteira. Por enquanto, só uma parte do vidro acende.`, `${falta} more mission${falta > 1 ? 's' : ''} until this machine is fully on. For now, only part of its glass lights up.`)),
       h('div', { class: `marca-missao d${d}` }, h('b', {}, t('fimNivel', { n: t(`nivel${d}`) })), h('p', {}, t(`nivelExp${d}`)))));
     if (palavras) palavras.open = false;
@@ -158,6 +158,11 @@ export function telaMissao(C, raiz, id, aoSalao) {
     limpar(F.botoes).append(botao(t('paraEstante'), 'vazado', () => { location.hash = '#/'; }),
       prox ? botao(t('proxima'), 'tinta', () => { location.hash = `#/missao/${prox}`; }) : C.projeto ? botao(t('projeto'), 'tinta', () => { location.hash = '#/projeto'; }) : null);
     focarTitulo(); anunciar(`${t('fimTitulo')}. ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);
+  }
+  // o nível à vista no fim da missão: quando sobe, com festa; quando não, quanto falta
+  function subiu() {
+    const nv = E.nivel(), nome = t(`nivelNome${nv.n}`), b = h('i'), frac = nv.prox ? Math.min(1, ((E.estado().xp || 0) - nv.atual) / (nv.prox - nv.atual)) : 1; b.style.width = `${Math.max(3, frac * 100).toFixed(0)}%`;
+    return h('div', { class: `fim-nivel${nv.n > nivelAntes ? ' subiu' : ''}` }, h('p', {}, h('b', {}, nv.n > nivelAntes ? L(`Você subiu para o nível ${nv.n}: ${nome}`, `You reached level ${nv.n}: ${nome}`) : `${t('nivel')} ${nv.n}: ${nome}`)), h('div', { class: 'regua', 'aria-hidden': 'true' }, b), nv.prox ? h('small', {}, L(`Faltam ${nv.prox - (E.estado().xp || 0)} XP para o próximo nível`, `${nv.prox - (E.estado().xp || 0)} XP to the next level`)) : null);
   }
   ir(passo);
 }

@@ -45,6 +45,10 @@ const testes = {
     const p = await pagina([], { antes: () => { Storage.prototype.setItem = () => { throw new DOMException('cheio', 'QuotaExceededError'); }; } });
     ok(await p.locator('.sem-guardar').isVisible(), 'navegador que não guarda: a pessoa é avisada');
   },
+  async negativo() { // o teclado decimal do iPhone não tem o sinal de menos
+    const p = await pagina(C.ordem), neg = e => [e.resposta, ...(e.linhas || []).map(l => l.v)].some(v => v < 0);
+    for (const id of C.ordem) for (const [k, e] of [...C.missoes[id].etapas, C.missoes[id].transf].entries()) if (['contas', 'numero'].includes(e.tipo) && neg(e)) { await p.evaluate(([c, i, n]) => { const g = JSON.parse(localStorage.getItem(c)); g.missoes[i].passo = n; localStorage.setItem(c, JSON.stringify(g)); }, [CHAVE, id, k + 1]); await ir(p, `#/missao/${id}`); ok(await p.locator('.num-campo').first().getAttribute('inputmode') === null, `${id}, etapa ${k + 1}: dá para digitar número negativo no celular`); await p.locator('.rever summary').click(); ok(await p.locator('.rever p').first().isVisible(), `${id}: dá para rever a ideia`); }
+  },
   async janela() {
     const p = await pagina(C.ordem); await p.evaluate(() => { location.hash = '#/diario'; }); await p.locator('.regra-mundo').first().waitFor(); await p.locator('.topo-acoes > .botao-icone').first().click(); await p.locator('dialog.ajustes').waitFor(); await p.goBack(); await p.locator('.entrada').waitFor();
     ok(await p.locator('dialog.ajustes').count() === 0, 'o botão Voltar fecha os ajustes');
