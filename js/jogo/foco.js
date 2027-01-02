@@ -15,6 +15,9 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
   const lado = h('aside', { class: 'foco-lado', 'aria-label': L('O Rat e as palavras novas', 'Rat and the new words') });
   const botoes = h('div', { class: 'piso-botoes' });
   const piso = h('div', { class: 'piso-dentro' }, botoes);
+  // clique duplo em "Verificar" não pode apertar o "Seguir" que nasce no mesmo lugar e pular a explicação
+  let ultimo = null;
+  botoes.addEventListener('click', e => { const b = e.target.closest('button, a'); if (e.detail > 1 && b !== ultimo) { e.preventDefault(); e.stopPropagation(); return; } ultimo = b; }, true);
   // sair no meio da missão pede confirmação num diálogo próprio (nada de window.confirm); o progresso fica salvo
   const sair = h('button', { type: 'button', class: 'btn vazado' }, '');
   const ficar = h('button', { type: 'button', class: 'btn tinta' }, L('Continuar na missão', 'Keep going'));

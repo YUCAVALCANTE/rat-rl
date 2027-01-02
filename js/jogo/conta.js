@@ -93,7 +93,7 @@ function avisarErroDaVolta() { if (erroDaVolta && !U) abrirConta(textoDoErro(err
 // passa mesmo sem internet. Depois do login, a pessoa vai direto para a tela que tinha pedido.
 // Em localhost a porta fica aberta, para os testes e para quem contribui; testes/porta.mjs a fecha com window.PORTA_FECHADA.
 const LIVRE = ['m01a'];
-const ABERTAS = ['mapa', 'mundo', 'diario', 'conquistas', 'caderno', 'certificado', 'antes', 'fontes', 'ave'];
+const ABERTAS = ['mapa', 'mundo', 'diario', 'conquistas', 'caderno', 'certificado', 'antes', 'fontes', 'rato'];
 const CHAVE_PEDIDA = 'rat-rl:pedida';
 const portaAberta = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !window.PORTA_FECHADA;
 const precisaEntrar = () => {

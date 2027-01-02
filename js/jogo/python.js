@@ -28,6 +28,8 @@ function pedir(tipo, pedido, aoRodar) {
     try { trabalhador().postMessage({ id, tipo, pedido }); } catch (e) { espera.delete(id); ok({ semPython: String(e) }); }
   });
 }
+/** a pessoa desistiu de esperar o download: vale como “o Python não abriu”, e não como erro dela */
+export function desistir() { const ps = [...espera.values()]; desligar(); ps.forEach(p => p.ok({ semPython: 'demora' })); }
 // a pessoa mandou parar: encerra o worker e responde a quem esperava
 export function parar() { const ps = [...espera.values()]; desligar(); ps.forEach(p => p.ok({ ok: false, erro: { tipo: 'Parado' }, saida: '' })); }
 export const preparar = (pacotes = []) => pedir('preparar', { pacotes });

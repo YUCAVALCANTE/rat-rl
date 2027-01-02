@@ -5,7 +5,7 @@
 import { t, tx, L } from './i18n.js';
 import { h, rico, limpar, anunciar } from './ui.js';
 import { trecho, emLinhas, criarEditor } from './editor.js';
-import { preparar, rodar, parar } from './python.js';
+import { preparar, rodar, parar, desistir } from './python.js';
 
 let serie = 0;
 const oculto = s => h('span', { class: 'visualmente-oculto' }, s);
@@ -74,18 +74,19 @@ function detalhe(r, espera) {
   return `${r.tipo}${lugar(r) ? `, ${lugar(r)}` : ''}: ${ERROS[r.tipo]?.() || (r.msg ? L(`o Python parou aqui. O aviso dele, em inglês: ${r.msg}`, r.msg) : L('o Python parou aqui.', 'Python stopped here.'))}`;
 }
 export function codigo(ex) {
-  let ult = null, rodando = false, falhas = 0;
+  let ult = null, rodando = false, abriu = false, falhas = 0;
   const painel = h('div', { class: 'cd-painel' }), estado = h('p', { class: 'cd-estado', role: 'status' });
   const ed = criarEditor({ codigo: ex.rascunho?.ler() || tx(ex.inicial), rotulo: L(`Editor de Python: ${tx(ex.arquivo)}`, `Python editor: ${tx(ex.arquivo)}`), aoMudar: x => { ex.rascunho?.guardar(x === tx(ex.inicial) ? null : x); if (ult) { painel.classList.add('velha'); ult = null; } } });
-  const bRodar = h('button', { type: 'button', class: 'btn tinta cd-rodar', onclick: () => (rodando ? parar() : executa()) }, L('Rodar', 'Run'));
+  const bRodar = h('button', { type: 'button', class: 'btn tinta cd-rodar', onclick: () => (rodando ? (abriu ? parar() : desistir()) : executa()) }, L('Rodar', 'Run'));
   function espera(txt, extra) { limpar(estado).append(txt, extra || ''); }
   async function executa() {
     if (rodando) return null;
     rodando = true; bRodar.textContent = L('Parar', 'Stop');
     const lento = setTimeout(() => espera(ex.pacotes ? L('Baixando o Python e o NumPy (uns 9 MB, só na primeira vez)…', 'Downloading Python and NumPy (about 9 MB, first time only)…') : L('Baixando o Python (uns 6 MB, só na primeira vez)…', 'Downloading Python (about 6 MB, first time only)…')), 700);
-    const texto = ed.valor; // se a pessoa mexer enquanto roda, este resultado já nasce velho
-    const r = await rodar({ codigo: texto, casos: ex.casos.map(c => ({ antes: tx(c.antes), depois: tx(c.depois), espera: c.espera })), pacotes: ex.pacotes || [] }, () => { clearTimeout(lento); espera(L('Rodando…', 'Running…')); });
-    clearTimeout(lento); rodando = false; bRodar.textContent = L('Rodar', 'Run'); painel.classList.remove('velha');
+    const demora = setTimeout(() => espera(L('Ainda baixando. A conexão parece lenta: dá para esperar, ou tocar em Parar e seguir sem rodar.', 'Still downloading. The connection looks slow: you can wait, or tap Stop and go on without running it.')), 25000);
+    abriu = false; const texto = ed.valor; // se a pessoa mexer enquanto roda, este resultado já nasce velho
+    const r = await rodar({ codigo: texto, casos: ex.casos.map(c => ({ antes: tx(c.antes), depois: tx(c.depois), espera: c.espera })), pacotes: ex.pacotes || [] }, () => { abriu = true; clearTimeout(lento); clearTimeout(demora); espera(L('Rodando…', 'Running…')); });
+    clearTimeout(lento); clearTimeout(demora); rodando = false; bRodar.textContent = L('Rodar', 'Run'); painel.classList.remove('velha');
     if (r.semPython) {
       falhas++; ult = { semPython: true }; limpar(painel);
       limpar(estado).append(h('b', {}, L('O Python não abriu. ', 'Python didn\'t open. ')), L('Ele vem da internet, e a conexão pode ter caído. O seu código continua aqui.', 'It comes from the internet, and the connection may have dropped. Your code is still here.'), ' ',

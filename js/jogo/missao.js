@@ -1,6 +1,6 @@
 // Rat.rl: uma missão inteira em tela focada.
 // Abertura (o caso e a ideia) → etapas → situação nova (transferência) → regra para o caderno → resultado e próxima missão.
-import { t, tx, L, nomeMundo } from './i18n.js';
+import { t, tx, L, getLang, nomeMundo } from './i18n.js';
 import { h, rico, ricoBlocos, fala, anunciar, limpar, cena, bicho } from './ui.js';
 import * as E from './estado.js';
 import { lerRascunho, guardarRascunho } from './rascunho.js';
@@ -19,9 +19,10 @@ const FALAS_OK = [
   () => L('Vale para qualquer agente, não só para mim.', 'It holds for any agent, not just me.'),
 ];
 
-export function telaMissao(C, raiz, id) {
-  const mi = C.missoes[id];
-  if (!mi || !liberada(C, id)) { location.hash = '#/'; return; }
+export function telaMissao(C, raiz, id, aoSalao) {
+  const mi = Object.hasOwn(C.missoes, id) ? C.missoes[id] : null;
+  if (!mi) { aoSalao(L('Esse endereço não leva a nenhuma missão.', 'That address doesn\'t lead to any mission.')); return; }
+  if (!liberada(C, id)) { aoSalao(L(`A missão “${tx(mi.titulo)}” ainda está fechada. Ela abre quando você termina a anterior.`, `The mission “${tx(mi.titulo)}” is still closed. It opens when you finish the previous one.`)); return; }
   const mundo = C.mundos[mi.mundo - 1], nn = String(mundo.numero).padStart(2, '0');
   const reg = E.missao(id);
   const passos = ['abertura', ...mi.etapas.map((_, i) => i), 'transf', 'regra'], total = passos.length;
@@ -58,7 +59,7 @@ export function telaMissao(C, raiz, id) {
   }
 
   function exercicio(ex, transf, indice) {
-    const gaveta = `${id}.${transf ? 'T' : indice}`, x = montarExercicio(ex.tipo === 'codigo' ? { ...ex, rascunho: { ler: () => lerRascunho(gaveta), guardar: v => guardarRascunho(gaveta, v) } } : ex), lab = ['bancada', 'codigo'].includes(ex.tipo);
+    const gaveta = `${id}.${transf ? 'T' : indice}${getLang() === 'en' ? '.en' : ''}`, x = montarExercicio(ex.tipo === 'codigo' ? { ...ex, rascunho: { ler: () => lerRascunho(gaveta), guardar: v => guardarRascunho(gaveta, v) } } : ex), lab = ['bancada', 'codigo'].includes(ex.tipo);
     const retorno = h('div', { class: 'retorno', hidden: true });
     let pista = 0, pedidas = 0, demo = false, resolvido = false, certeza = null;
     const n = ex.pistas.length;
@@ -86,7 +87,7 @@ export function telaMissao(C, raiz, id) {
     });
     const bVer = botao(t('verificar'), 'tinta', conferir);
     x.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[type=text]')) { e.preventDefault(); bVer.click(); } });
-    limpar(F.botoes).append(bDica, lab ? x.recomecar : null, bVer);
+    limpar(F.botoes).append(bDica, x.recomecar || null, bVer);
     focarTitulo();
 
     // sem internet o exercício de Python não prende ninguém: dá para ler o raciocínio e seguir, como quem viu o exemplo

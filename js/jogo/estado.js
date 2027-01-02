@@ -24,7 +24,7 @@ function arrumar(j) {
     else if (typeof p === 'number') r[k] = Number(r[k]) || 0;
   }
   for (const g of [...GAVETAS, 'revisao']) r[g] = fichas(r[g]);
-  for (const m of Object.values(r.missoes)) { m.etapas = objeto(m.etapas); m.previsoes = objeto(m.previsoes); m.erros = Array.isArray(m.erros) ? m.erros : []; }
+  for (const m of Object.values(r.missoes)) { m.etapas = objeto(m.etapas); m.previsoes = objeto(m.previsoes); m.erros = Array.isArray(m.erros) ? m.erros : []; if (!Number.isInteger(m.passo) || m.passo < 0) m.passo = 0; }
   r.dias = r.dias.filter(Number.isFinite);
   return r;
 }
@@ -57,8 +57,13 @@ export function carregar() {
 }
 
 function gravar() {
-  try { juntarAparelho(); const x = JSON.stringify(E); localStorage.setItem(CHAVE, x); gravado = x; disponivel = true; } catch { disponivel = false; }
+  try { juntarAparelho(); const x = JSON.stringify(E); localStorage.setItem(CHAVE, x); gravado = x; disponivel = true; } catch { disponivel = false; aoNaoGuardar(); }
 }
+/** na chegada, sem mexer no progresso: dá para guardar alguma coisa aqui? */
+export function provarArmazenamento() { try { localStorage.setItem(`${CHAVE}:prova`, '1'.repeat(4000)); localStorage.removeItem(`${CHAVE}:prova`); } catch { disponivel = false; aoNaoGuardar(); } }
+let aoNaoGuardar = () => {};
+/** avisa quem cuida da tela quando o navegador se recusa a guardar */
+export const quandoNaoGuardar = f => { aoNaoGuardar = f; };
 export function salvar() { gravar(); aoSalvar(); }
 export const armazenamentoOk = () => disponivel;
 export const estado = () => E;

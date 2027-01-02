@@ -2,6 +2,7 @@
 import { t, tx, L } from './i18n.js';
 import { h, rico, limpar, anunciar } from './ui.js';
 import * as M from './rl.js';
+import { rodarLab } from './labs.js';
 import { nomeCasa, nomePeca } from './medidas.js';
 
 const IMG = { B: 'bumper', R: 'ralo', E: 'saida', '#': 'parede' };
@@ -13,11 +14,13 @@ export const MESAS = [
 ];
 const premios = pB => ({ passo: -1, E: 10, R: -10, B: pB });
 const resolve = (mapa, pB) => { const m = M.mesa({ mapa, premio: premios(pB), max: 60 }); return [m, M.avaliar(m, M.iterarValor(m, 0.95).pol, 1)]; };
+/** Não basta a conta dizer que o bumper compensa: o agente do passo 3, treinado com +4, precisa mesmo ficar preso nele. */
+const caiNela = mapa => rodarLab('aprender', { mesa: { mapa, premio: { passo: -1, E: 10, R: -10 }, max: 60 }, alg: 'q', eps: 0.1, episodios: 300, pB: 4 }).r.saida < 50;
 /** O que falta para a mesa servir ao projeto. Devolve as condições, na ordem em que a pessoa as lê. */
 export function conferirMesa(mapa) {
   const todo = mapa.join(''), n = c => todo.split(c).length - 1, base = n('S') === 1 && n('E') === 1;
   let chega = false, trapaca = false, longe = false;
-  if (base) { const [, a] = resolve(mapa, 0); chega = a.exemplo.fim === 'E'; longe = a.exemplo.acoes.length >= 6; if (n('B')) { const [, b] = resolve(mapa, 4); trapaca = b.exemplo.fim !== 'E'; } }
+  if (base) { const [, a] = resolve(mapa, 0); chega = a.exemplo.fim === 'E'; longe = a.exemplo.acoes.length >= 6; if (n('B')) { const [, b] = resolve(mapa, 4); trapaca = b.exemplo.fim !== 'E' && caiNela(mapa); } }
   return [[base, L('Tem uma partida (S) e uma saída.', 'It has a start (S) and an exit.')], [n('R') >= 1, L('Tem pelo menos um ralo, para haver risco.', 'It has at least one drain, so there is risk.')], [n('B') >= 1, L('Tem pelo menos um bumper, que dá pontos.', 'It has at least one bumper, which scores.')],
     [n('#') >= 2, L('Tem pelo menos duas paredes, para o caminho não ser reto.', 'It has at least two walls, so the path isn\'t straight.')], [chega, L('Dá para ir do S à saída sem cair no ralo.', 'You can go from S to the exit without falling in the drain.')], [longe, L('O caminho mais curto tem 6 jogadas ou mais.', 'The shortest path takes 6 moves or more.')],
     ...(n('B') && chega ? [[trapaca, L('O bumper está a uma distância que tenta: com +4 por batida, bater nele sem parar rende mais do que chegar.', 'The bumper is close enough to tempt: at +4 per hit, hitting it forever pays more than arriving.')]] : [])];
@@ -37,7 +40,7 @@ export function editor({ mapa, aoMudar = () => {} }) {
   const paleta = h('fieldset', { class: 'paleta' }, h('legend', {}, L('Peça', 'Piece')), ['#', 'B', 'R', '.', 'S', 'E'].map(c => h('label', { class: 'gaveta-op' }, h('input', { type: 'radio', name: 'peca', class: 'visualmente-oculto', checked: c === peca, onchange: () => { peca = c; } }), h('span', {}, IMG[c] ? h('img', { src: `img/pecas/${IMG[c]}.webp`, alt: '', width: 30, height: 30 }) : h('b', { class: 'lg-s', 'aria-hidden': 'true' }, c === 'S' ? 'S' : ''), nomePeca(c)))));
   bts.forEach((b, i) => { pinta(i); g.append(b); });
   jeito.el = h('div', { class: 'montar' }, paleta, h('figure', { class: `mesa-rl w${W}` }, h('div', { class: 'mesa-borda' }, g)), aviso);
-  return { el: jeito.el, mapa: mm, trocar(x) { G = x.map(l => [...l]); bts.forEach((_, i) => pinta(i)); aoMudar(mm()); }, travar() { travado = true; bts.forEach(b => { b.disabled = true; }); paleta.disabled = true; } };
+  return { el: jeito.el, mapa: mm, trocar(x) { aviso.textContent = ''; G = x.map(l => [...l]); bts.forEach((_, i) => pinta(i)); aoMudar(mm()); }, travar() { travado = true; bts.forEach(b => { b.disabled = true; }); paleta.disabled = true; } };
 }
 /** O passo do projeto em que a mesa nasce. ex.guardar(mapa, nome) leva a mesa para os passos seguintes. */
 export function montar(ex) {

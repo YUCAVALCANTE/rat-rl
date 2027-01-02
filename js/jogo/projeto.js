@@ -1,7 +1,7 @@
 // Rat.rl: projeto final, "A minha mesa". A pessoa desenha uma mesa, e os passos seguintes treinam, comparam e consertam o agente nessa mesa, sem dica.
 // No fim, o parecer por dimensão da rubrica (dá para refazer só os passos que voltaram) e o cartão da máquina, com os números da mesa dela.
 // Aprovado, entra em missoes['projeto-final'] = { concluida, nota } (o banco confere no certificado).
-import { t, tx, L } from './i18n.js';
+import { t, tx, L, getLang } from './i18n.js';
 import { h, rico, ricoBlocos, fala, anunciar, limpar, rodape, cena } from './ui.js';
 import * as E from './estado.js';
 import { lerRascunho, guardarRascunho } from './rascunho.js';
@@ -24,7 +24,7 @@ export function telaProjeto(C, raiz) {
   if (totalFeitas(C) < C.ordem.length) { fechado(C, raiz); return; }
   const F = abrirFoco(raiz, { rotuloFechar: L('Fechar o projeto', 'Close the project') });
   const G = guia(limpar, rico), dizer = G.dizer; F.lado.append(G.el);
-  const PREMIO = { passo: -1, E: 10, R: -10 }, mesaDe = mi => ({ mapa: mi.mapa, premio: PREMIO, max: 60 });
+  const gavetaPy = `projeto.py${getLang() === 'en' ? '.en' : ''}`, PREMIO = { passo: -1, E: 10, R: -10 }, mesaDe = mi => ({ mapa: mi.mapa, premio: PREMIO, max: 60 });
   const escolhas = []; let minha = null, antes = idsGanhas(C, E.estado());
   // os passos já registrados ficam guardados neste aparelho até o parecer: dá para sair e continuar depois
   const guardado = () => { const g = lerRascunho('projeto'), boa = m => typeof m?.nome === 'string' && Array.isArray(m.mapa) && m.mapa.length === 5 && m.mapa.every(l => /^[.#BRSE]{6}$/.test(l)) && conferirMesa(m.mapa).every(x => x[0]), serve = (x, k) => (P.decisoes[k].lab ? typeof x?.ok === 'boolean' : !!P.decisoes[k].opcoes[x]);
@@ -43,7 +43,7 @@ export function telaProjeto(C, raiz) {
   }
   function passo() {
     const i = fila[0]; F.progresso((N - fila.length) / N, { atual: i + 1, total: N }); F.pedirConfirmacao(true); G.reagir(null); G.pose(P.decisoes[i].lab ? 'lapis' : 'pensa');
-    const d = P.decisoes[i], lab = d.lab && { ...d.lab, ...(d.lab.minhaMesa ? { daMesa: () => ({ mesa: mesaDe(minha) }) } : {}), ...(d.lab.tipo === 'montar' ? { minha, guardar: m => { if (minha && m.mapa.join() !== minha.mapa.join()) refazer(); minha = m; guardarRascunho('minha-mesa', m); } } : {}), ...(d.lab.tipo === 'codigo' ? { rascunho: { ler: () => lerRascunho('projeto.py'), guardar: v => guardarRascunho('projeto.py', v) } } : {}) }, x = montarExercicio(lab || { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
+    const d = P.decisoes[i], lab = d.lab && { ...d.lab, ...(d.lab.minhaMesa ? { daMesa: () => ({ mesa: mesaDe(minha), ...(d.lab.campos.some(c => c.id === 'pB') ? {} : { pB: minha.pB || 0 }) }) } : {}), ...(d.lab.tipo === 'montar' ? { minha, guardar: m => { if (minha && m.mapa.join() !== minha.mapa.join()) refazer(); minha = m; guardarRascunho('minha-mesa', m); } } : {}), ...(d.lab.tipo === 'codigo' ? { rascunho: { ler: () => lerRascunho(gavetaPy), guardar: v => guardarRascunho(gavetaPy, v) } } : {}) }, x = montarExercicio(lab || { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
     const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${tx(d.tema)}`), rico(d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || []).map(contexto), x.el, aviso);
     x.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[type=text]')) { e.preventDefault(); F.botoes.querySelector('.tinta').click(); } });
@@ -51,6 +51,7 @@ export function telaProjeto(C, raiz) {
     limpar(F.botoes).append(d.lab ? x.recomecar : null, h('button', { type: 'button', class: 'btn tinta', onclick: async e => {
       const bt = e.currentTarget; bt.disabled = true; let r; try { r = await x.conferir(); } finally { bt.disabled = false; } if (!x.el.isConnected) return;
       if (r.vazio) { aviso.hidden = false; aviso.textContent = r.vazio; anunciar(r.vazio); return; }
+      if (d.lab?.campos?.some(c => c.id === 'pB')) { const pB = x.valores().pB; if (minha.pB != null && minha.pB !== pB) refazer(); minha.pB = pB; guardarRascunho('minha-mesa', minha); } // o prêmio escolhido vale daqui para a frente
       escolhas[i] = d.lab ? { ok: !!r.ok } : [...F.corpo.querySelectorAll('input[type=radio]')].findIndex(y => y.checked);
       fila = fila.slice(1); guardar(); fila.length ? passo() : parecer();
     } }, L('Registrar', 'Record'))); foco();
@@ -81,13 +82,13 @@ export function telaProjeto(C, raiz) {
   // O fecho: o cartão da máquina, com os números da mesa da pessoa, calculados na hora em dez sementes.
   function cartao() {
     F.progresso(1, { atual: N, total: N, fim: true, concluido: L('Mesa pronta', 'Table ready') }); F.pedirConfirmacao(false); G.reagir('feliz');
-    const v = { mesa: mesaDe(minha), alg: 'q', eps: 0.1, episodios: 300, pB: 0 }, R = q => rodarLab('comparar', { ...v, quem: q }), ag = R('agente'), linhas = [['acaso', L('Ao acaso', 'At random'), R('acaso')], ['regra', L('Regra simples', 'Simple rule'), R('regra')], ['agente', L('Agente (10 sementes)', 'Agent (10 seeds)'), ag]];
+    const v = { mesa: mesaDe(minha), alg: 'q', eps: 0.1, episodios: 300, pB: minha.pB || 0 }, antesDoConserto = rodarLab('aprender', { mesa: v.mesa, alg: 'q', eps: 0.1, episodios: 300, pB: 4 }).r.saida, R = q => rodarLab('comparar', { ...v, quem: q }), ag = R('agente'), linhas = [['acaso', L('Ao acaso', 'At random'), R('acaso')], ['regra', L('Regra simples', 'Simple rule'), R('regra')], ['agente', L('Agente (10 sementes)', 'Agent (10 seeds)'), ag]];
     const ra = linhas[1][2].r, precisa = ra.saida > 99 && ra.pontos >= ag.r.pontos - 0.5; som.fim();
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, L('A máquina 13 está acesa', 'Machine 13 is on')),
       h('article', { class: 'folha-final' }, h('p', { class: 'ff-tit' }, minha.nome), h('p', { class: 'ff-sub' }, L('Última Ficha · mesa 13', 'Last Coin · table 13')), h('div', { class: 'ff-mesa' }, desenharMesa(ag.q.mesa.m, ag.q.mesa), h('div', {}, h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 }), legendaMesa(ag.q.mesa.m))),
         h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Comparação', 'Comparison') }, h('table', { class: 'tab-papel' }, h('thead', {}, h('tr', {}, [L('Quem joga', 'Who plays'), L('Pontos por partida', 'Points per game'), L('Chegou à saída', 'Reached the exit')].map((x, i) => h('th', { scope: 'col', class: i ? 'num' : null }, x)))), h('tbody', {}, linhas.map(([, n, x]) => h('tr', {}, h('th', { scope: 'row' }, n), h('td', { class: 'num' }, br(x.r.pontos, 1)), h('td', { class: 'num' }, pct(x.r.saida))))))),
         h('h2', {}, L('Precisava de aprendizado por reforço?', 'Did it need reinforcement learning?')), h('p', {}, precisa ? L('Não. Nesta mesa, a regra simples chega tão bem quanto o agente. Fica a regra, e o treino valeu para saber disso.', 'No. On this table the simple rule does as well as the agent. Keep the rule; the training was worth it to find that out.') : L('A regra simples não dá conta desta mesa. Mas quem conhece todas as casas pode calcular o melhor caminho com iteração de valor, sem treinar. O treino só faz falta quando as regras da mesa não são conhecidas.', 'The simple rule can\'t handle this table. But whoever knows every square can compute the best path with value iteration, without training. Training is only needed when the table\'s rules are unknown.')),
-        h('h2', {}, L('A trapaça que saiu', 'The cheat that was removed')), h('p', {}, L('Com +4 por batida no bumper, o agente batia nele até acabar o tempo e não chegava à saída. O prêmio do bumper foi para zero.', 'At +4 per bumper hit, the agent kept hitting it until time ran out and never reached the exit. The bumper prize went to zero.')),
+        h('h2', {}, L('A trapaça que saiu', 'The cheat that was removed')), h('p', {}, `${antesDoConserto > 0 ? L(`Com +4 por batida no bumper, o agente só chegava à saída em ${pct(antesDoConserto)} das sementes. Nas outras, batia nele até acabar o tempo.`, `At +4 per bumper hit, the agent reached the exit in only ${pct(antesDoConserto)} of the seeds. In the others it kept hitting it until time ran out.`) : L('Com +4 por batida no bumper, o agente batia nele até acabar o tempo e não chegava à saída.', 'At +4 per bumper hit, the agent kept hitting it until time ran out and never reached the exit.')} ${minha.pB ? L(`O prêmio do bumper caiu para +${minha.pB}, e com isso ele chega.`, `The bumper prize went down to +${minha.pB}, and with that it arrives.`) : L('O prêmio do bumper foi para zero.', 'The bumper prize went to zero.')}`),
         h('h2', {}, L('O que este cartão não diz', 'What this card doesn\'t say')), h('p', {}, L('Os números valem para esta mesa, com estas regras, em simulação. Se alguém mudar uma parede, é preciso medir de novo.', 'These numbers hold for this table, with these rules, in simulation. If someone moves a wall, measure again.'))),
       h('section', { class: 'despedida', 'aria-label': L('A despedida', 'The farewell') }, P.cena.map(([q, x]) => fala(q, rico(x)))));
     dizer(L('Ficha número treze. Posso ser o primeiro a jogar?', 'Coin number thirteen. Can I be the first to play?'));

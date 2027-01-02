@@ -49,7 +49,7 @@ export function maquinas(ex) {
 
 // ---------- jogar na mesa ----------
 export function jogar(ex) {
-  const m = montarMesa({ mesa: ex.mesa }), D = SETA_NOME(); let r, s, tot, n, fim, log, travado = false; const fimNome = { E: () => L('chegou à saída', 'reached the exit'), R: () => L('caiu no ralo', 'fell in the drain'), P: () => L('parou no prêmio pequeno', 'stopped at the small prize'), T: () => L('acabou o limite de jogadas', 'ran out of moves') };
+  const m = montarMesa({ mesa: ex.mesa }), D = SETA_NOME(); let r, s, tot, n, fim, log, travado = false; const fimNome = { E: () => L('chegou à saída', 'reached the exit'), R: () => L('caiu no ralo', 'fell in the drain'), P: () => L('parou no prêmio pequeno', 'stopped at the small prize'), T: () => L('ficou sem jogadas', 'ran out of moves') };
   const campo = h('div', { class: 'mesa-borda', tabindex: '0', role: 'group', 'aria-label': L('Mesa: use as setas do teclado ou os botões', 'Table: use the arrow keys or the buttons') }), placar = h('div', { class: 'dois-placares' }), reg = h('ol', { class: 'registro' }), estado = h('p', { class: 'cd-estado', role: 'status' });
   const setas = h('div', { class: 'direcional', role: 'group', 'aria-label': L('Empurrar a bola', 'Push the ball') }, [0, 3, 1, 2].map(a => h('button', { type: 'button', class: `dir d${a}`, 'aria-label': `${L('Empurrar', 'Push')} ${D[a]}`, onclick: () => mover(a) }, seta(a))));
   const g = ex.meta, cumpriu = () => (!g.fim || fim === g.fim) && (g.pontos == null || tot >= g.pontos) && (g.passos == null || n <= g.passos) && (!!fim || !!g.semFim);

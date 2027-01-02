@@ -90,10 +90,11 @@ export function telaCertificado(C, raiz) {
   } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
 
   // o nome vem primeiro e sozinho: o que se digita aparece no papel na hora; a conta é um convite à parte, depois do certificado
+  const semNome = h('span', { class: 'cert-sem-nome', role: 'status' });
   const blocoNome = h('section', { class: 'cartao cert-nome-bloco' },
     h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Seu nome aparece assim', 'Your name appears like this')), campo,
-      h('small', {}, L('O certificado logo abaixo muda enquanto você digita.', 'The certificate below changes as you type.'))),
-    h('div', { class: 'acoes esq' }, h('button', { class: 'btn tinta', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF'))));
+      h('small', {}, st.certificado?.nome ? L(`O certificado já foi emitido para ${st.certificado.nome}. Para corrigir o nome, escreva aqui e emita de novo, mais abaixo.`, `The certificate was already issued to ${st.certificado.nome}. To fix the name, type it here and issue it again, further down.`) : L('O certificado logo abaixo muda enquanto você digita.', 'The certificate below changes as you type.')), semNome),
+    h('div', { class: 'acoes esq' }, h('button', { class: 'btn tinta', type: 'button', onclick: () => { if (st.certificado?.nome || nomeAtual()) { semNome.textContent = ''; print(); return; } semNome.textContent = L('Escreva o seu nome antes de imprimir.', 'Type your name before printing.'); campo.focus(); } }, L('Imprimir ou salvar em PDF', 'Print or save as PDF'))));
   const blocoEmitir = usuario()
     ? h('section', { class: 'cartao cert-emitir' },
         h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),

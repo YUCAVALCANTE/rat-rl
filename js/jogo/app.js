@@ -104,6 +104,8 @@ function telaInicio() {
   andarNoMapa(raiz.querySelector('.marco-anda'), [...raiz.querySelectorAll('.mapa [data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), String(prox ? C.missoes[prox].mundo : ''), { olha: 1 });
 }
 
+/** volta ao salão dizendo o motivo; troca o endereço em vez de empilhar, para o botão Voltar não ficar preso */
+const aoSalao = motivo => { porque = motivo; location.replace('#/'); };
 let porque = ''; // por que a pessoa voltou ao salão em vez de entrar numa máquina coberta
 function salao() {
   const prox = proximaMissao(C), tudo = totalFeitas(C) >= C.ordem.length, comecou = Object.keys(E.estado().missoes).length;
@@ -143,7 +145,7 @@ const CADERNO = { 8: '08-dqn-no-gymnasium', 9: '09-ppo-no-gymnasium' };
 // ---------- um mundo: o vidro da máquina e as três missões ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
-  if (!m || !mundoLiberado(C, m)) { if (m) porque = L(`A máquina ${n} ainda está coberta. Termine o mundo ${n - 1} para tirar o pano.`, `Machine ${n} is still covered. Finish world ${n - 1} to take the cloth off.`); location.hash = '#/'; return; }
+  if (!m || !mundoLiberado(C, m)) { aoSalao(!m ? L('Esse endereço não leva a nenhuma máquina.', 'That address doesn\'t lead to any machine.') : L(`A máquina ${n} ainda está coberta. Termine o mundo ${n - 1} para tirar o pano.`, `Machine ${n} is still covered. Finish world ${n - 1} to take the cloth off.`)); return; }
   limpar(raiz).append(h('div', { class: 'pagina larga' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'papel mundo' }, h('div', { class: 'mundo-topo' }, h('figure', { class: 'mundo-fig', 'aria-hidden': 'true' }, cena(m.numero, feitasNoMundo(m))),
       h('div', {}, h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(C.atos[m.ato - 1].nome)} · ${t('mundo', { n: String(m.numero).padStart(2, '0') })}`), h('h1', { tabindex: '-1' }, nomeMundo(m.numero), getLang() === 'pt' ? h('small', { lang: 'en' }, ` ${NOME_MUNDO[m.numero - 1][1]}`) : null), h('p', { class: 'mundo-tema' }, tx(m.tema)), rico(m.missao, 'p', { class: 'lead' }))),
@@ -174,12 +176,12 @@ function telaConquistas() {
 // ---------- roteador ----------
 function rota() {
   if (!C) return;
-  document.querySelectorAll('dialog[open]').forEach(d => { if (!d.classList.contains('ajustes')) return; });
+  document.querySelectorAll('dialog.ajustes').forEach(d => { d.close(); d.remove(); }); // a tela mudou por baixo
   const [, tela, arg] = (location.hash || '#/').replace(/^#/, '').split('/');
   fecharFoco();
   montarTopo();
   document.title = t('titulo');
-  if (tela === 'missao') telaMissao(C, raiz, arg);
+  if (tela === 'missao') telaMissao(C, raiz, arg, aoSalao);
   else if (tela === 'mundo') telaMundo(+arg);
   else if (tela === 'revisao') telaRevisao(C, raiz);
   else if (tela === 'diagnostico') telaDiagnostico(C, raiz, C.atos[+arg - 1] ? +arg : null);
@@ -212,6 +214,13 @@ async function baixar() {
   }
 }
 
+/** o navegador não guarda: avisa uma vez, à vista e para o leitor de tela */
+function semGuardar() {
+  if (document.querySelector('.sem-guardar')) return;
+  const faixa = h('p', { class: 'sem-guardar' }, t('semArmazenamento'), ' ', h('button', { type: 'button', class: 'btn vazado mini', onclick: () => { faixa.hidden = true; } }, L('Entendi', 'Got it')));
+  document.body.prepend(faixa); anunciar(t('semArmazenamento'));
+}
+
 async function iniciar() {
   E.carregar();
   setLang(idiomaInicial(), true); // guarda o idioma resolvido: a 404 e os outros jogos da Code Fauna abrem no mesmo
@@ -221,7 +230,7 @@ async function iniciar() {
   addEventListener('hashchange', rota);
   iniciarMetricas();
   rota();
-  if (!E.armazenamentoOk()) anunciar(t('semArmazenamento'));
+  E.quandoNaoGuardar(semGuardar); if (!E.armazenamentoOk()) semGuardar(); else E.provarArmazenamento();
   const aoMudarConta = () => { if (!document.body.classList.contains('em-foco')) rota(); else montarTopo(); };
   // Chegou progresso da conta ou de outra aba: a tela não é refeita por baixo de quem está respondendo, escrevendo ou navegando nela.
   let quem = usuario()?.id;
