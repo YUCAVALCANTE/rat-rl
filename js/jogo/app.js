@@ -105,7 +105,8 @@ function telaInicio() {
 }
 
 /** volta ao salão dizendo o motivo; troca o endereço em vez de empilhar, para o botão Voltar não ficar preso */
-const aoSalao = motivo => { porque = motivo; location.replace('#/'); };
+const aoSalao = motivo => { porque = motivo; porqueAte = Date.now() + 8000; location.replace('#/'); };
+let porqueAte = 0; // a conta pode terminar de chegar e refazer o salão: o motivo continua à vista por alguns segundos
 let porque = ''; // por que a pessoa voltou ao salão em vez de entrar numa máquina coberta
 function salao() {
   const prox = proximaMissao(C), tudo = totalFeitas(C) >= C.ordem.length, comecou = Object.keys(E.estado().missoes).length;
@@ -118,7 +119,7 @@ function salao() {
           lib ? [h('span', { class: 'tr-riscos', 'aria-hidden': 'true' }, m.missoes.map((_, i) => h('i', { class: i < f ? 'feita' : '' }))), h('span', { class: 'visualmente-oculto' }, `. ${t('missoesDe', { a: f, b: n })}`)] : h('span', { class: 'tr-pano' }, t('travado', { n: m.numero - 1 })))];
       return h('li', { class: `trecho-mapa ${lib ? estado : 'fechado'}`, 'data-mundo': m.numero }, lib ? h('a', { href: `#/mundo/${m.numero}` }, corpo) : h('div', { class: 'tr-in' }, corpo), aqui ? viajante() : null);
     })));
-  const barrado = porque; porque = ''; if (barrado) anunciar(barrado);
+  const barrado = Date.now() < porqueAte ? porque : ''; if (barrado) anunciar(barrado);
   return h('section', { class: 'mapa', 'aria-labelledby': 'mapa-t' }, barrado ? h('p', { class: 'aviso-pano' }, barrado) : null, h('div', { class: 'mapa-tit' }, h('h2', { id: 'mapa-t' }, t('estante')), h('p', {}, t('estanteTx'))),
     h('ol', { class: 'atos' }, C.atos.map((_, i) => ato(i + 1))),
     h('a', { class: `volta-casa${tudo ? ' aberta' : ''}`, href: '#/projeto' }, h('b', {}, `${t('projeto')}: ${tx(C.projeto.titulo)}`), h('span', {}, E.estado().missoes[C.projeto.id]?.concluida ? t('concluida') : tudo ? t('comecarMissao') : L(`Abre com as ${C.ordem.length} missões prontas`, `Opens with all ${C.ordem.length} missions done`))));
@@ -178,6 +179,7 @@ function rota() {
   if (!C) return;
   document.querySelectorAll('dialog.ajustes').forEach(d => { d.close(); d.remove(); }); // a tela mudou por baixo
   const [, tela, arg] = (location.hash || '#/').replace(/^#/, '').split('/');
+  if (tela) porqueAte = tela === 'mundo' || tela === 'missao' ? porqueAte : 0;
   fecharFoco();
   montarTopo();
   document.title = t('titulo');

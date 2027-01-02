@@ -198,3 +198,4 @@ html.contraste .tampo { background: #06282c padding-box, #fff border-box; }
 @media (max-height: 460px) and (min-width: 560px) { .foco-topo { min-height: 50px; padding-bottom: 12px; } .foco-topo, #topo { position: static; } .piso { padding-block: .3rem calc(.35rem + env(safe-area-inset-bottom)); } .piso .btn { min-height: 44px; padding-block: .3rem; } }
 @page { size: A4 portrait; margin: 10mm; }
 @media print { html, body, main, .foco, .palco, .caderno, .foco-corpo { background: #fff !important; } body { padding: 0 !important; } .foco, .palco, .caderno { border: 0 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; max-width: none !important; } .caderno::before, .caderno::after, body::before, body::after { display: none !important; } .folha-final { break-inside: avoid; zoom: .8; margin: 0 !important; } .sem-guardar { display: none; } }
+@media print { html::before { display: none; } }

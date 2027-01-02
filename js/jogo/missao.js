@@ -88,6 +88,7 @@ export function telaMissao(C, raiz, id, aoSalao) {
     const bVer = botao(t('verificar'), 'tinta', conferir);
     x.el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[type=text]')) { e.preventDefault(); bVer.click(); } });
     limpar(F.botoes).append(bDica, x.recomecar || null, bVer);
+    x.recomecar?.addEventListener('click', () => { if (!resolvido) { retorno.hidden = true; limpar(retorno); } }); // recomeçou: o retorno era da tentativa anterior
     focarTitulo();
 
     // sem internet o exercício de Python não prende ninguém: dá para ler o raciocínio e seguir, como quem viu o exemplo
@@ -123,7 +124,7 @@ export function telaMissao(C, raiz, id, aoSalao) {
         if (dar) { pista = 1; bDica.textContent = rotDica(); }
         dizer(L('Eu caí no ralo umas mil vezes. Leia o motivo e tente de novo.', 'I have gone down the drain about a thousand times. Read the reason and try again.')); reagir('preocupa'); som.erro();
       }
-      mostrar(retorno); anunciar(retorno.textContent);
+      mostrar(retorno); anunciar([...retorno.children].map(e => e.textContent.trim().replace(/([^.!?:])$/, '$1.')).join(' '));
     }
   }
 

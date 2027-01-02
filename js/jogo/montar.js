@@ -46,7 +46,8 @@ export function editor({ mapa, aoMudar = () => {} }) {
 export function montar(ex) {
   const ini = ex.minha?.mapa || MESAS[0].mapa, lista = h('ul', { class: 'bc-metas' }), nomeEl = h('input', { id: 'mm-nome', type: 'text', maxlength: 28, autocomplete: 'off', value: ex.minha?.nome || '', placeholder: L('Ex.: Elevador do prédio', 'E.g. Lift in the tower') });
   const pintar = mapa => limpar(lista).append(conferirMesa(mapa).map(([ok, x]) => h('li', { class: ok ? 'passou' : '' }, h('span', { 'aria-hidden': 'true' }, ok ? '✓ ' : '○ '), h('span', { class: 'visualmente-oculto' }, ok ? L('Cumprido: ', 'Met: ') : L('Falta: ', 'To do: ')), h('span', {}, x))));
-  const ed = editor({ mapa: ini, aoMudar: pintar }); pintar(ini);
+  let espera; // confere (e treina) só quando a pessoa para de tocar: em aparelho lento, cada conferência pesa
+  const ed = editor({ mapa: ini, aoMudar: m => { clearTimeout(espera); espera = setTimeout(() => pintar(m), 220); } }); pintar(ini);
   return {
     el: h('div', { class: 'montar-mesa' }, h('p', { class: 'cb-campo' }, h('label', { for: 'mm-nome' }, L('O nome da sua mesa', 'The name of your table')), nomeEl), h('div', { class: 'of-duas tampo' }, ed.el, h('div', { class: 'ms-pedido' }, h('p', { class: 'q-tit' }, L('A mesa precisa de', 'The table needs')), lista)), ex.nota ? rico(ex.nota, 'p', { class: 'small' }) : null),
     focar: () => nomeEl, recomecar: h('button', { type: 'button', class: 'btn vazado', onclick: () => ed.trocar(MESAS[0].mapa) }, L('Limpar a mesa', 'Clear the table')),
