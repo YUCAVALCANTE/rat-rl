@@ -58,7 +58,7 @@ export function telaRevisao(C, raiz) {
       mw ? cena(mw.numero, 3, 'cena-mini') : null,
       h('p', { class: 'kicker' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''} · ${i + 1}/${fila.length}`, ' · ', tx(C.missoes[it.mid].titulo)),
       rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), (it.ex.contexto || []).map(contexto), x.el, ret);
-    dizer(L('Puxe pela memória. Sem pressa.', 'Dig into your memory. No rush.'));
+    vivo.reagir(null); vivo.pose('pensa'); dizer(L('Puxe pela memória. Sem pressa.', 'Dig into your memory. No rush.'));
     const b = h('button', { type: 'button', class: 'btn tinta', onclick: async () => {
       const r = await x.conferir();
       ret.hidden = false;

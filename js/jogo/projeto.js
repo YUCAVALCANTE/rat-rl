@@ -17,7 +17,7 @@ import { rodarLab } from './labs.js';
 import { desenharMesa, legendaMesa, br, pct } from './medidas.js';
 
 const DIM = () => ({ ambiente: L('Ambiente', 'Environment'), agente: L('Agente', 'Agent'), comparacao: L('Comparação', 'Comparison'), honestidade: L('Honestidade', 'Honesty') });
-const BANCADA = () => L('na mesa', 'hands-on');
+const BANCADA = () => L('mão na massa', 'hands-on');
 
 export function telaProjeto(C, raiz) {
   const P = C.projeto, N = P.decisoes.length;
@@ -42,7 +42,7 @@ export function telaProjeto(C, raiz) {
       h('button', { type: 'button', class: 'btn tinta', onclick: g ? () => { escolhas.splice(0, escolhas.length, ...g.e); fila = g.fila; minha = g.minha || null; passo(); } : zero }, g ? L(`Continuar do passo ${g.fila[0] + 1}`, `Continue from step ${g.fila[0] + 1}`) : L('Começar o projeto', 'Start the project'))); foco();
   }
   function passo() {
-    const i = fila[0]; F.progresso((N - fila.length) / N, { atual: i + 1, total: N }); F.pedirConfirmacao(true); G.reagir(null);
+    const i = fila[0]; F.progresso((N - fila.length) / N, { atual: i + 1, total: N }); F.pedirConfirmacao(true); G.reagir(null); G.pose(P.decisoes[i].lab ? 'lapis' : 'pensa');
     const d = P.decisoes[i], lab = d.lab && { ...d.lab, ...(d.lab.minhaMesa ? { daMesa: () => ({ mesa: mesaDe(minha) }) } : {}), ...(d.lab.tipo === 'montar' ? { minha, guardar: m => { if (minha && m.mapa.join() !== minha.mapa.join()) refazer(); minha = m; guardarRascunho('minha-mesa', m); } } : {}), ...(d.lab.tipo === 'codigo' ? { rascunho: { ler: () => lerRascunho('projeto.py'), guardar: v => guardarRascunho('projeto.py', v) } } : {}) }, x = montarExercicio(lab || { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
     const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
     limpar(F.corpo).append(h('p', { class: 'kicker' }, `${t('projeto')} · ${tx(d.tema)}`), rico(d.enunciado, 'h1', { tabindex: '-1' }), (d.contexto || []).map(contexto), x.el, aviso);
@@ -84,7 +84,7 @@ export function telaProjeto(C, raiz) {
     const v = { mesa: mesaDe(minha), alg: 'q', eps: 0.1, episodios: 300, pB: 0 }, R = q => rodarLab('comparar', { ...v, quem: q }), ag = R('agente'), linhas = [['acaso', L('Ao acaso', 'At random'), R('acaso')], ['regra', L('Regra simples', 'Simple rule'), R('regra')], ['agente', L('Agente (10 sementes)', 'Agent (10 seeds)'), ag]];
     const ra = linhas[1][2].r, precisa = ra.saida > 99 && ra.pontos >= ag.r.pontos - 0.5; som.fim();
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('projeto')), h('h1', { tabindex: '-1' }, L('A máquina 13 está acesa', 'Machine 13 is on')),
-      h('article', { class: 'folha-final' }, h('p', { class: 'ff-tit' }, minha.nome), h('p', { class: 'ff-sub' }, L('Última Ficha · mesa 13', 'Last Coin · table 13')), desenharMesa(ag.q.mesa.m, ag.q.mesa), legendaMesa(ag.q.mesa.m),
+      h('article', { class: 'folha-final' }, h('p', { class: 'ff-tit' }, minha.nome), h('p', { class: 'ff-sub' }, L('Última Ficha · mesa 13', 'Last Coin · table 13')), h('div', { class: 'ff-mesa' }, desenharMesa(ag.q.mesa.m, ag.q.mesa), h('div', {}, h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 }), legendaMesa(ag.q.mesa.m))),
         h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Comparação', 'Comparison') }, h('table', { class: 'tab-papel' }, h('thead', {}, h('tr', {}, [L('Quem joga', 'Who plays'), L('Pontos por partida', 'Points per game'), L('Chegou à saída', 'Reached the exit')].map((x, i) => h('th', { scope: 'col', class: i ? 'num' : null }, x)))), h('tbody', {}, linhas.map(([, n, x]) => h('tr', {}, h('th', { scope: 'row' }, n), h('td', { class: 'num' }, br(x.r.pontos, 1)), h('td', { class: 'num' }, pct(x.r.saida))))))),
         h('h2', {}, L('Precisava de aprendizado por reforço?', 'Did it need reinforcement learning?')), h('p', {}, precisa ? L('Não. Nesta mesa, a regra simples chega tão bem quanto o agente. Fica a regra, e o treino valeu para saber disso.', 'No. On this table the simple rule does as well as the agent. Keep the rule; the training was worth it to find that out.') : L('A regra simples não dá conta desta mesa. Mas quem conhece todas as casas pode calcular o melhor caminho com iteração de valor, sem treinar. O treino só faz falta quando as regras da mesa não são conhecidas.', 'The simple rule can\'t handle this table. But whoever knows every square can compute the best path with value iteration, without training. Training is only needed when the table\'s rules are unknown.')),
         h('h2', {}, L('A trapaça que saiu', 'The cheat that was removed')), h('p', {}, L('Com +4 por batida no bumper, o agente batia nele até acabar o tempo e não chegava à saída. O prêmio do bumper foi para zero.', 'At +4 per bumper hit, the agent kept hitting it until time ran out and never reached the exit. The bumper prize went to zero.')),

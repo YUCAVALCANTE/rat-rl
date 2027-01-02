@@ -7,7 +7,7 @@
 //   preferir   comparar partidas duas a duas e ver a nota que sai das comparações
 // Tudo funciona com teclado, toque e leitor de tela, e nada pede pressa.
 import { t, tx, L } from './i18n.js';
-import { h, rico, limpar, anunciar } from './ui.js';
+import { h, s, rico, limpar, anunciar } from './ui.js';
 import * as M from './rl.js';
 import { montarMesa } from './labs.js';
 import { casa, seta, desenharMesa, legendaMesa, nomeCasa, nomePeca, SETA_NOME, br, barras, nomeMaquina, pct } from './medidas.js';
@@ -35,7 +35,7 @@ export function maquinas(ex) {
   const zerar = () => { if (travado) return; N.fill(0); G.fill(0); gastas = 0; escolha = null; final.querySelectorAll('input').forEach(x => { x.checked = false; }); estado.textContent = ''; pintar(); };
   pintar();
   return {
-    el: h('div', { class: 'maquinas' }, rolo, h('ul', { class: `mqs n${n}` }, cards.map(c => c.el)), estado, final), focar: () => cards[0].b, recomecar: botao(L('Recomeçar', 'Start over'), 'vazado', zerar),
+    el: h('div', { class: 'maquinas tampo' }, rolo, h('ul', { class: `mqs n${n}` }, cards.map(c => c.el)), estado, final), focar: () => cards[0].b, recomecar: botao(L('Recomeçar', 'Start over'), 'vazado', zerar),
     conferir() {
       if (gastas < ex.fichas) return { vazio: L(`Gaste as ${ex.fichas} fichas primeiro. Restam ${ex.fichas - gastas}.`, `Spend all ${ex.fichas} coins first. ${ex.fichas - gastas} left.`) };
       if (escolha == null) return { vazio: L('Escolha a máquina que você diria que é a melhor.', 'Choose the machine you would call the best.') };
@@ -52,10 +52,12 @@ export function jogar(ex) {
   const m = montarMesa({ mesa: ex.mesa }), D = SETA_NOME(); let r, s, tot, n, fim, log, travado = false; const fimNome = { E: () => L('chegou à saída', 'reached the exit'), R: () => L('caiu no ralo', 'fell in the drain'), P: () => L('parou no prêmio pequeno', 'stopped at the small prize'), T: () => L('acabou o limite de jogadas', 'ran out of moves') };
   const campo = h('div', { class: 'mesa-borda', tabindex: '0', role: 'group', 'aria-label': L('Mesa: use as setas do teclado ou os botões', 'Table: use the arrow keys or the buttons') }), placar = h('div', { class: 'dois-placares' }), reg = h('ol', { class: 'registro' }), estado = h('p', { class: 'cd-estado', role: 'status' });
   const setas = h('div', { class: 'direcional', role: 'group', 'aria-label': L('Empurrar a bola', 'Push the ball') }, [0, 3, 1, 2].map(a => h('button', { type: 'button', class: `dir d${a}`, 'aria-label': `${L('Empurrar', 'Push')} ${D[a]}`, onclick: () => mover(a) }, seta(a))));
+  const g = ex.meta, cumpriu = () => (!g.fim || fim === g.fim) && (g.pontos == null || tot >= g.pontos) && (g.passos == null || n <= g.passos) && (!!fim || !!g.semFim);
+  const alvo = (rot, txt, ok, acabou) => h('p', { class: ok ? 'sim' : null }, h('b', {}, rot), rico(txt, 'span'), h('span', { class: 'ob-m' }, ok ? L('✓ feito', '✓ done') : acabou ? L('✕ não foi desta vez', '✕ not this time') : L('ainda não', 'not yet')));
   function comecar() { r = M.sorte(ex.semente || 1); s = m.inicio; tot = 0; n = 0; fim = null; log = []; estado.textContent = ''; pintar(); }
   function pintar() {
-    const g = h('div', { class: 'mesa-casas', role: 'img', 'aria-label': `${L('A bola está na', 'The ball is at')} ${nomeCasa(m, s)}. ${m.estados.concat(m.T.map((t, i) => (t ? -1 : i)).filter(i => i >= 0)).filter(i => !'.S'.includes(m.letra(i))).map(i => `${nomePeca(m.letra(i))}: ${nomeCasa(m, i)}`).join('; ')}` }, m.T.map((_, i) => casa(m, i, {}, i === s ? h('img', { class: 'c-bola', src: 'img/pecas/bola.webp', alt: '', width: 88, height: 88 }) : null))); g.style.setProperty('--col', m.W); limpar(campo).append(g);
-    limpar(placar).append(h('div', { class: 'visor' }, h('span', {}, L('recompensa', 'reward'), h('b', {}, br(tot, Number.isInteger(tot) ? 0 : 1))), h('span', {}, L('jogadas', 'moves'), h('b', {}, `${n}/${m.max}`))), h('p', { class: `queria${fim === 'E' ? ' sim' : ''}` }, h('b', {}, L('O que se queria: ', 'What was wanted: ')), tx(ex.queria) || L('chegar à saída', 'reach the exit'), h('span', {}, fim ? (fim === 'E' ? ' ✓' : ' ✕') : ' …')));
+    const casas = h('div', { class: 'mesa-casas', role: 'img', 'aria-label': `${L('A bola está na', 'The ball is at')} ${nomeCasa(m, s)}. ${m.estados.concat(m.T.map((t, i) => (t ? -1 : i)).filter(i => i >= 0)).filter(i => !'.S'.includes(m.letra(i))).map(i => `${nomePeca(m.letra(i))}: ${nomeCasa(m, i)}`).join('; ')}` }, m.T.map((_, i) => casa(m, i, {}, i === s ? h('img', { class: 'c-bola', src: 'img/pecas/bola.webp', alt: '', width: 88, height: 88 }) : null))); casas.style.setProperty('--col', m.W); limpar(campo).append(casas);
+    limpar(placar).append(h('div', { class: 'visor' }, h('span', {}, L('recompensa', 'reward'), h('b', {}, br(tot, Number.isInteger(tot) ? 0 : 1))), h('span', {}, L('jogadas', 'moves'), h('b', {}, `${n}/${m.max}`))), h('div', { class: 'objetivo' }, alvo(L('Objetivo', 'Goal'), g.t, cumpriu(), fim || cumpriu()), ex.queria ? alvo(L('O que o dono da mesa queria', 'What the table\'s owner wanted'), ex.queria, fim === 'E', fim) : null));
     limpar(reg).append(log.slice(-5).map(x => h('li', { value: x.n }, h('span', {}, h('small', {}, L('estado', 'state')), ` ${x.y},${x.x} `), h('span', {}, h('small', {}, L('ação', 'action')), ' ', h('span', { class: 'rg-seta' }, seta(x.a)), h('span', { class: 'visualmente-oculto' }, D[x.a])), h('span', {}, h('small', {}, L('recompensa', 'reward')), ` ${br(x.r, Number.isInteger(x.r) ? 0 : 1)}`))));
     setas.querySelectorAll('button').forEach(b => { b.disabled = travado || !!fim; });
   }
@@ -64,10 +66,9 @@ export function jogar(ex) {
     estado.textContent = fim ? L(`Fim: a bola ${fimNome[fim]()}. Recompensa total: ${br(tot, 0)}.`, `Over: the ball ${fimNome[fim]()}. Total reward: ${br(tot, 0)}.`) : `${parou ? L('Bateu e não saiu do lugar.', 'It hit something and stayed put.') : nomeCasa(m, s)}. ${L('Recompensa', 'Reward')} ${br(x, 0)}.`; pintar(); if (fim) campo.focus({ preventScroll: true });
   }
   campo.addEventListener('keydown', e => { const a = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (a != null) { e.preventDefault(); mover(a); } });
-  comecar(); const g = ex.meta;
-  const metas = h('ul', { class: 'bc-metas' }, h('li', {}, rico(g.t, 'span')));
+  comecar();
   return {
-    el: h('div', { class: 'jogar' }, metas, h('div', { class: 'jg-mesa' }, h('figure', { class: `mesa-rl w${m.W}` }, campo), h('div', { class: 'jg-lado' }, placar, setas, h('div', { class: 'quadro q-reg' }, h('p', { class: 'q-tit' }, L('Registro', 'Log')), reg))), legendaMesa(m), estado), focar: () => campo, recomecar: botao(L('Nova partida', 'New game'), 'vazado', () => { if (!travado) { comecar(); campo.focus({ preventScroll: true }); } }),
+    el: h('div', { class: 'jogar tampo' }, h('div', { class: 'jg-mesa' }, placar, h('figure', { class: `mesa-rl w${m.W}` }, campo), setas, h('div', { class: 'jg-pe' }, estado, legendaMesa(m)), h('div', { class: 'jg-reg' }, h('div', { class: 'quadro q-reg' }, h('p', { class: 'q-tit' }, L('Registro', 'Log')), reg)))), focar: () => campo, recomecar: botao(L('Nova partida', 'New game'), 'vazado', () => { if (!travado) { comecar(); campo.focus({ preventScroll: true }); } }),
     conferir() {
       if (!fim && !(g.semFim && tot >= g.pontos)) return { vazio: L('Jogue até a partida acabar. Ela acaba na saída, no ralo ou no limite de jogadas.', 'Play until the game ends. It ends at the exit, in the drain or at the move limit.') };
       const falta = []; if (g.fim && fim !== g.fim) falta.push(L(`A bola ${fimNome[fim || 'T']()}, e o pedido era outro fim.`, `The ball ${fimNome[fim || 'T']()}, and the goal was a different ending.`)); if (g.pontos != null && tot < g.pontos) falta.push(L(`A recompensa foi ${br(tot, 0)}; o pedido é ${br(g.pontos, 0)} ou mais.`, `The reward was ${br(tot, 0)}; the goal is ${br(g.pontos, 0)} or more.`)); if (g.passos != null && n > g.passos) falta.push(L(`Foram ${n} jogadas; dá para fazer em ${g.passos}.`, `It took ${n} moves; it can be done in ${g.passos}.`));
@@ -91,7 +92,7 @@ export function politica(ex) {
     const pinta = () => { miolo.replaceChildren(pol[s] == null ? '?' : seta(pol[s])); b.setAttribute('aria-label', `${nomeCasa(m, s)}${m.letra(s) !== '.' ? `, ${nomePeca(m.letra(s))}${m.letra(s) === 'S' ? ' (S)' : ''}` : ''}: ${pol[s] == null ? L('sem seta', 'no arrow') : D[pol[s]]}`); }; b.classList.add('c-bt'); if (fixas.has(s)) b.classList.add('c-fixa'); pinta(); bts[s] = b; g.append(b); });
   const limparRastro = () => g.querySelectorAll('.c-rastro,.c-ruim').forEach(x => x.classList.remove('c-rastro', 'c-ruim'));
   return {
-    el: h('div', { class: 'politica' }, h('p', { class: 'instrucao' }, L('Toque numa casa para girar a seta. No teclado, pare na casa e use as setas.', 'Tap a square to turn its arrow. On a keyboard, stop on the square and use the arrow keys.')), h('figure', { class: `mesa-rl w${m.W}` }, h('div', { class: 'mesa-borda' }, g)), legendaMesa(m), volta), focar: () => bts.find(Boolean), pol,
+    el: h('div', { class: 'politica tampo na-mesa' }, h('figure', { class: `mesa-rl w${m.W}` }, h('div', { class: 'mesa-borda' }, g)), h('div', { class: 'tp-lado' }, h('p', { class: 'instrucao' }, L('Toque numa casa para girar a seta. No teclado, pare na casa e use as setas.', 'Tap a square to turn its arrow. On a keyboard, stop on the square and use the arrow keys.')), legendaMesa(m), volta)), focar: () => bts.find(Boolean), pol,
     conferir() {
       const sem = m.estados.filter(s => pol[s] == null); if (sem.length) return { vazio: L(`Faltam ${sem.length} ${sem.length === 1 ? 'seta' : 'setas'}.`, `${sem.length} arrow${sem.length === 1 ? '' : 's'} missing.`) };
       const j = julgar(ex, pol); limparRastro(); if (!m.incl) j.rastro.forEach(s => bts[s]?.classList.add('c-rastro')); volta.textContent = `${L('Soltamos a bola:', 'We dropped the ball:')} ${{ E: L('chegou à saída', 'it reached the exit'), R: L('caiu no ralo', 'it fell in the drain'), P: L('parou no prêmio pequeno', 'it stopped at the small prize'), T: L('ficou rodando sem chegar', 'it kept going round without arriving') }[j.a.exemplo.fim]}, ${L(`${br(j.a.pontos, 1)} pontos${m.incl ? ' em média, em 300 partidas' : ''}.`, `${br(j.a.pontos, 1)} points${m.incl ? ' on average, over 300 games' : ''}.`)}`;
@@ -109,7 +110,7 @@ export function valores(ex) {
   const { m, V } = respostasValores(ex), g = h('div', { class: 'mesa-casas' }), ins = {}, alvo = new Set(ex.casas); g.style.setProperty('--col', m.W);
   m.T.forEach((t, s) => { if (alvo.has(s)) { const i = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'c-campo', 'aria-label': `${L('Valor da casa', 'Value of square')}: ${nomeCasa(m, s)}`, oninput: () => i.classList.remove('certa', 'errada') }); ins[s] = i; g.append(casa(m, s, { pol: ex.pol }, i)); } else g.append(casa(m, s, { V: ex.mostra === false ? null : V.map((v, k) => (m.T[k] ? v : null)), pol: ex.pol })); });
   return {
-    el: h('div', { class: 'valores' }, h('figure', { class: `mesa-rl w${m.W}` }, h('div', { class: 'mesa-borda' }, g)), legendaMesa(m)), focar: () => Object.values(ins)[0],
+    el: h('div', { class: 'valores tampo na-mesa' }, h('figure', { class: `mesa-rl w${m.W}` }, h('div', { class: 'mesa-borda' }, g)), h('div', { class: 'tp-lado' }, h('p', { class: 'instrucao' }, L('Escreva o valor das casas em branco. Os outros valores já estão na mesa.', 'Write the value of the blank squares. The other values are already on the table.')), legendaMesa(m))), focar: () => Object.values(ins)[0],
     conferir() {
       const v = ex.casas.map(s => lerNumero(ins[s].value)); if (v.some(x => !isFinite(x))) return { vazio: t('preenchaTudo') };
       const ok = ex.casas.map((s, k) => Math.abs(v[k] - V[s]) <= (ex.tolerancia ?? 0.06)); ex.casas.forEach((s, k) => { ins[s].classList.remove('certa', 'errada'); ins[s].classList.add(ok[k] ? 'certa' : 'errada'); ins[s].setAttribute('aria-invalid', String(!ok[k])); }); const er = ok.filter(x => !x).length;
@@ -123,7 +124,7 @@ export function valores(ex) {
 export function contas(ex) {
   const n = ++serie, ins = ex.linhas.map((l, i) => h('input', { id: `ct${n}-${i}`, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo', oninput: e => e.target.closest('.ct-l').classList.remove('certa', 'errada') }));
   return {
-    el: h('ul', { class: 'contas' }, ex.linhas.map((l, i) => h('li', { class: 'ct-l' }, h('label', { for: `ct${n}-${i}` }, rico(l.rot, 'span')), h('span', { class: 'num-caixa' }, ins[i], l.unidade ? h('span', { class: 'num-un' }, tx(l.unidade)) : null)))), focar: () => ins[0],
+    el: h('ul', { class: 'contas tampo' }, ex.linhas.map((l, i) => h('li', { class: 'ct-l' }, h('label', { for: `ct${n}-${i}` }, rico(l.rot, 'span')), h('span', { class: 'num-caixa' }, ins[i], l.unidade ? h('span', { class: 'num-un' }, tx(l.unidade)) : null)))), focar: () => ins[0],
     conferir() {
       const v = ins.map(i => lerNumero(i.value)); if (v.some(x => !isFinite(x))) return { vazio: L('Preencha todas as linhas com um número.', 'Fill in every line with a number.') };
       const ok = ex.linhas.map((l, i) => Math.abs(v[i] - l.v) <= (l.tol ?? 0.006) + 1e-9); ins.forEach((i, k) => { const li = i.closest('.ct-l'); li.classList.remove('certa', 'errada'); li.classList.add(ok[k] ? 'certa' : 'errada'); i.setAttribute('aria-invalid', String(!ok[k])); }); const k = ok.indexOf(false);
@@ -138,14 +139,22 @@ export function contas(ex) {
 export function aprenderGosto(ex, escolhas) { const X = ex.partidas.map(p => p.x), w = M.ajustarPreferencias(X, ex.pares.map(([a, b], k) => (escolhas[k] ? [b, a] : [a, b]))), nota = X.map(x => x.reduce((s, v, i) => s + v * w[i], 0)); return { w, nota, topo: M.argmax(nota) }; }
 /** A partida pedida em primeiro e, se ex.acima for dado, as `acima` primeiras partidas da lista à frente de todas as outras. */
 export const gostoCerto = (ex, u) => u.topo === ex.topo && (!ex.acima || Math.min(...u.nota.slice(0, ex.acima)) > Math.max(...u.nota.slice(ex.acima)));
+/** A mesa em miniatura, com o caminho que a bola fez. O texto ao lado conta a mesma história, então o desenho é só visual. */
+function filmeDe(m, cam, vezes) {
+  const fig = desenharMesa(m, {}), g = fig.querySelector('.mesa-casas'), xy = (c, k) => [(c % m.W) + .5 + (k % 3 - 1) * .09, Math.floor(c / m.W) + .5 + (k % 2) * .1], pts = cam.map(xy), fim = cam[cam.length - 1];
+  const bola = h('img', { class: 'c-bola', src: 'img/pecas/bola.webp', alt: '', width: 88, height: 88 }); g.children[fim].append(bola); g.removeAttribute('role'); g.removeAttribute('aria-label');
+  const d = `M${pts.map(p => p.map(x => x.toFixed(2)).join(' ')).join('L')}`, H = m.T.length / m.W;
+  g.append(s('svg', { class: 'pf-risco', viewBox: `0 0 ${m.W} ${H}`, preserveAspectRatio: 'none' }, s('path', { d, class: 'r1' }), s('path', { d, class: 'r2' }))); if (vezes) g.append(h('b', { class: 'pf-vezes' }, `×${vezes}`));
+  fig.classList.add('pf-filme'); fig.setAttribute('aria-hidden', 'true'); return fig;
+}
 export function preferir(ex) {
-  const n = ++serie, esc = ex.pares.map(() => null), volta = h('div', { class: 'pf-volta' }); let ult = null, travado = false; const P = i => h('span', { class: 'pf-p' }, h('b', {}, `${L('Partida', 'Game')} ${i + 1}`), rico(ex.partidas[i].t, 'span'));
-  const campos = ex.pares.map(([a, b], k) => h('fieldset', { class: 'item-cl par' }, h('legend', {}, L(`Comparação ${k + 1}`, `Comparison ${k + 1}`)), h('div', { class: 'gavetas-op' }, [a, b].map((i, j) => h('label', { class: 'gaveta-op', for: `pr${n}-${k}-${j}` }, h('input', { type: 'radio', name: `pr${n}-${k}`, id: `pr${n}-${k}-${j}`, class: 'visualmente-oculto', onchange: () => { esc[k] = j; ajustar(); } }), P(i))))));
+  const n = ++serie, esc = ex.pares.map(() => null), volta = h('div', { class: 'pf-volta' }); let ult = null, travado = false; const m = ex.mesa && montarMesa({ mesa: ex.mesa }), P = (i, filme) => h('span', { class: 'pf-p' }, filme && m ? filmeDe(m, ex.partidas[i].cam, ex.partidas[i].vezes) : null, h('b', {}, `${L('Partida', 'Game')} ${i + 1}`), rico(ex.partidas[i].t, 'span'));
+  const campos = ex.pares.map(([a, b], k) => h('fieldset', { class: 'item-cl par' }, h('legend', {}, L(`Comparação ${k + 1}`, `Comparison ${k + 1}`)), h('div', { class: 'gavetas-op' }, [a, b].map((i, j) => h('label', { class: 'gaveta-op', for: `pr${n}-${k}-${j}` }, h('input', { type: 'radio', name: `pr${n}-${k}`, id: `pr${n}-${k}-${j}`, class: 'visualmente-oculto', onchange: () => { esc[k] = j; ajustar(); } }), P(i, true))))));
   function ajustar() { if (esc.some(x => x == null)) return; ult = aprenderGosto(ex, esc); const ord = ult.nota.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]); limpar(volta).append(h('div', { class: 'quadro' }, h('p', { class: 'q-tit' }, L('O que a nota aprendida valoriza', 'What the learned score values')), barras(ult.w.map((w, i) => [tx(ex.nomes[i]), w]), { fmt: x => br(x, 1) })), h('div', { class: 'quadro' }, h('p', { class: 'q-tit' }, L('As partidas, da maior nota para a menor', 'The games, from highest to lowest score')), h('ol', { class: 'pf-ordem' }, ord.map(([i, v]) => h('li', {}, P(i), h('b', { class: 'num' }, br(v, 1))))))); }
   return {
-    el: h('div', { class: 'preferir' }, h('p', { class: 'instrucao' }, L('Em cada par, toque na partida que você prefere.', 'In each pair, tap the game you prefer.')), campos, volta), focar: () => campos[0].querySelector('input'),
+    el: h('div', { class: 'preferir tampo' }, h('p', { class: 'instrucao' }, L('Em cada comparação, toque na partida que a Dona Mola escolheria.', 'In each comparison, tap the game Mrs. Spring would choose.')), campos, volta), focar: () => campos[0].querySelector('input'),
     conferir() { if (!ult) return { vazio: L(`Faltam ${esc.filter(x => x == null).length} comparações.`, `${esc.filter(x => x == null).length} comparisons to go.`) }; return gostoCerto(ex, ult) ? { ok: true } : { ok: false, msg: tx(ex.msg), detalhe: `topo ${ult.topo}` }; },
-    travar() { travado = true; campos.forEach(c => c.querySelectorAll('input').forEach(i => { i.disabled = travado; })); },
+    travar() { travado = true; campos.forEach(c => c.querySelectorAll('input').forEach(i => { i.disabled = travado; })); campos.forEach(c => c.classList.add('certo')); },
   };
 }
 export const contextoMesa = c => { const m = montarMesa({ mesa: c.mesa }), x = c.valores ? M.iterarValor(m, c.gama ?? 0.9, c.voltas ?? 5000) : null; return h('div', {}, desenharMesa(m, { V: x ? x.V.map((v, s) => (m.T[s] ? v : null)) : null, pol: c.pol || (c.setas ? x.pol : null), rastro: c.rastro }, c.legenda), legendaMesa(m)); };

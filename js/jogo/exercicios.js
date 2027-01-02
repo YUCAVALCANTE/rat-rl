@@ -15,7 +15,9 @@ import { montar } from './montar.js';
 
 // nome do grupo em caixa baixa e sem parêntese: “Projeto (temporário, resultado único)” vira “Projeto: temporário, resultado único”
 const nomeGrupo = c => tx(c.nome).replace(/^(.+?)\s*\((.+)\)\s*$/, '$1: $2');
-const curtoGrupo = c => tx(c.nome).replace(/\s*[(:].*$/, '');
+const limpo = x => x.replace(/[`*]/g, ''), curtoGrupo = c => limpo(tx(c.nome)).replace(/\s*[(:].*$/, '');
+// hífen invisível nas palavras compridas: no celular estreito o nome da canaleta dobra em vez de estourar
+const dobra = x => x.replace(/(\p{L}{5,})(ment|pensa|iente|nado|vised|pected)(?!\p{L})/giu, '$1\u00AD$2');
 
 let serie = 0;
 const novoId = p => `${p}-${++serie}`;
@@ -100,13 +102,18 @@ const TIPOS = {
       const radios = ex.categorias.map(c => {
         const id = novoId('cat');
         const r = h('input', { type: 'radio', name: nome, id, value: c.id, class: 'visualmente-oculto' });
-        return { r, lab: h('label', { class: 'gaveta-op', for: id }, r, h('span', {}, nomeGrupo(c))) };
+        // o nome inteiro é o rótulo; no celular, debaixo de cada buraco aparece o nome curto
+        return { r, lab: h('label', { class: 'gaveta-op', for: id }, r, h('span', { class: 'buraco', 'aria-hidden': 'true' }), h('span', { class: 'visualmente-oculto' }, limpo(nomeGrupo(c))), h('span', { class: 'bc-nome', 'aria-hidden': 'true' }, dobra(curtoGrupo(c)))) };
       });
-      const fs = h('fieldset', { class: `item-cl${radios.length > 3 ? ' muitas' : ''}` }, h('legend', {}, rico(it.texto, 'span')), h('div', { class: 'gavetas-op' }, radios.map(x => x.lab)));
+      const fs = h('fieldset', { class: 'item-cl' }, h('legend', {}, rico(it.texto, 'span')), h('div', { class: 'gavetas-op' }, radios.map(x => x.lab)));
       return { fs, radios, it };
     });
+    // as canaletas da mesa: uma por grupo, com o nome no alto; em cada linha, a bola cai no buraco escolhido
+    const el = h('div', { class: 'classificar tampo' }, h('div', { class: 'canaletas', 'aria-hidden': 'true' }, h('span', { class: 'cn-vazia' }, L('Ponha cada bola na canaleta certa', 'Put each ball in the right lane')), ex.categorias.map(c => h('b', {}, rico(nomeGrupo(c), 'span')))), grupos.map(g => g.fs));
+    el.style.setProperty('--n', ex.categorias.length);
+    el.addEventListener('change', e => { const f = e.target.closest('.item-cl'); f.classList.remove('errado', 'certo'); f.querySelector('.cl-aviso')?.remove(); });
     return {
-      el: h('div', { class: 'classificar' }, grupos.map(g => g.fs)), focar: () => grupos[0].radios[0].r,
+      el, focar: () => grupos[0].radios[0].r,
       conferir() {
         const esc = grupos.map(g => g.radios.find(x => x.r.checked)?.r.value);
         if (esc.some(v => !v)) return { vazio: t('classifiqueTodos') };
@@ -114,7 +121,7 @@ const TIPOS = {
         // o item errado não fica só na cor: ganha o ✕ e o aviso escrito, e o retorno repete quais são
         grupos.forEach((g, i) => {
           const err = esc[i] !== g.it.cat;
-          g.fs.classList.toggle('errado', err);
+          g.fs.classList.toggle('errado', err); g.fs.classList.toggle('certo', !err);
           g.fs.querySelector('.cl-aviso')?.remove();
           if (err) { const c = ex.categorias.find(k => k.id === esc[i]); g.fs.querySelector('legend').append(h('span', { class: 'cl-aviso' }, h('span', { 'aria-hidden': 'true' }, '✕ '), c ? L(`não é ${curtoGrupo(c).toLowerCase()}`, `not ${curtoGrupo(c).toLowerCase()}`) : L('classificação errada', 'wrong group'))); }
         });
@@ -122,7 +129,7 @@ const TIPOS = {
         const nomes = erradas.map(g => `“${tx(g.it.texto).replace(/\*/g, '')}”`).join(erradas.length > 2 ? '; ' : L(' e ', ' and '));
         return { ok: false, quase: erradas.length === 1, msg: L(`${erradas.length > 1 ? `${erradas.length} itens estão com a classificação errada` : 'Um item está com a classificação errada'} (marcado${erradas.length > 1 ? 's' : ''} com ✕): ${nomes}.`, `${erradas.length > 1 ? `${erradas.length} items are` : 'One item is'} in the wrong group (marked with ✕): ${nomes}.`), detalhe: `erradas ${erradas.length}` };
       },
-      travar() { grupos.forEach(g => { g.fs.classList.remove('errado'); g.fs.querySelector('.cl-aviso')?.remove(); g.radios.forEach(x => { x.r.disabled = true; }); }); },
+      travar() { grupos.forEach(g => { g.fs.classList.remove('errado'); g.fs.classList.add('certo'); g.fs.querySelector('.cl-aviso')?.remove(); g.radios.forEach(x => { x.r.disabled = true; }); }); },
     };
   },
   ordenar(ex) {
@@ -142,7 +149,7 @@ const TIPOS = {
       lista.replaceChildren(...ordem.map((idx, pos) => {
         const cima = h('button', { type: 'button', class: 'ord-btn', disabled: pos === 0 || travado, 'aria-label': `${t('ordemCima')}: ${tx(ex.itens[idx]).replace(/[`*]/g, '')}`, onclick: () => mover(pos, -1) }, h('span', { 'aria-hidden': 'true' }, '▲'));
         const baixo = h('button', { type: 'button', class: 'ord-btn', disabled: pos === n - 1 || travado, 'aria-label': `${t('ordemBaixo')}: ${tx(ex.itens[idx]).replace(/[`*]/g, '')}`, onclick: () => mover(pos, 1) }, h('span', { 'aria-hidden': 'true' }, '▼'));
-        return h('li', { class: 'ord-item' }, h('span', { class: 'ord-n', 'aria-hidden': 'true' }, String(pos + 1)), rico(ex.itens[idx], 'span', { class: 'ft' }), h('span', { class: 'ord-acoes' }, cima, baixo));
+        return h('li', { class: `ord-item${travado ? ' certo' : ''}` }, h('span', { class: 'ord-n', 'aria-hidden': 'true' }, String(pos + 1)), rico(ex.itens[idx], 'span', { class: 'ft' }), h('span', { class: 'ord-acoes' }, cima, baixo));
       }));
       if (foco) {
         const [pos, dir] = foco;
@@ -159,7 +166,7 @@ const TIPOS = {
     };
     pintar();
     return {
-      el: h('div', {}, h('p', { class: 'instrucao' }, L('Use Subir e Descer até a ordem fazer sentido.', 'Use Up and Down until the order makes sense.')), lista),
+      el: h('div', { class: 'tampo calha' }, h('p', { class: 'instrucao' }, L('Troque as bolas de lugar com as setas, até a ordem fazer sentido.', 'Swap the balls with the arrows until the order makes sense.')), lista),
       focar: () => lista.querySelector('button:not([disabled])'),
       conferir() {
         const fora = ordem.filter((x, i) => x !== i).length;
@@ -174,7 +181,7 @@ const TIPOS = {
     const id = novoId('num');
     const inp = h('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo', placeholder: L('digite um número', 'type a number') });
     return {
-      el: h('p', { class: 'num-linha' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')), h('span', { class: 'num-caixa' }, inp, ex.unidade ? h('span', { class: 'num-un' }, tx(ex.unidade)) : null)),
+      el: h('p', { class: 'num-linha tampo' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')), h('span', { class: 'num-caixa' }, inp, ex.unidade ? h('span', { class: 'num-un' }, tx(ex.unidade)) : null)),
       focar: () => inp,
       conferir() {
         let bruto = inp.value.replace(/\s/g, '').replace('%', '');

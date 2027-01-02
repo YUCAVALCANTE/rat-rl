@@ -101,11 +101,12 @@ export function regraReta(m) {
 export const aoAcaso = (s, r) => Math.floor(r() * 4);
 
 /** Agentes que aprendem jogando. alg: mc, sarsa, q, esperado, duplo, dyna. truncar: trata o limite de jogadas como se fosse um fim de verdade (um erro comum). */
-export function treinar(m, { alg = 'q', alfa = 0.5, gama: g = 0.95, eps = 0.1, epsFim = null, episodios = 300, planos = 10, q0 = 0, muda = null, erroFim = false }, semente = 1) {
+export function treinar(m, { alg = 'q', alfa = 0.5, gama: g = 0.95, eps = 0.1, epsFim = null, episodios = 300, planos = 10, q0 = 0, muda = null, erroFim = false, sorteadas = null }, semente = 1) {
   const r = sorte(semente), nova = () => m.T.map((t, s) => (t || muda?.m.T[s] ? [q0, q0, q0, q0] : null)), Q = nova(), Q2 = alg === 'duplo' ? nova() : null, visto = new Map(), curva = [], saidas = []; let passos = 0, mm = m; const primeiros = [];
   const junta = s => (Q2 ? Q[s].map((x, a) => x + Q2[s][a]) : Q[s]);
   for (let e = 0; e < episodios; e++) {
     if (muda && e === muda.ep) mm = muda.m;
+    if (sorteadas) mm = sorteadas[Math.floor(r() * sorteadas.length)]; // aleatorização de domínio: uma mesa por partida
     const ep = epsFim == null ? eps : eps + (epsFim - eps) * Math.min(1, e / (episodios * 0.8)), agir = s => (r() < ep ? Math.floor(r() * 4) : argmax(junta(s), r));
     let s = mm.inicio, a = agir(s), tot = 0, fim = false; const traj = []; let t = 0, saiu = 0;
     for (; t < mm.max && !fim; t++) {

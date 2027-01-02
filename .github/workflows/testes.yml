@@ -45,6 +45,7 @@ jobs:
           sleep 1
           for i in 1 2 3; do node testes/jogo.mjs http://localhost:8765/ $i/3 & p="$p $!"; done; for x in $p; do wait $x; done
           node testes/conta.mjs http://localhost:8765/
+          node testes/largura.mjs http://localhost:8765/
           node testes/aparelhos.mjs http://localhost:8765/
           node testes/espera.mjs http://localhost:8765/
           node testes/teimoso.mjs http://localhost:8765/

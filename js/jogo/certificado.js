@@ -92,7 +92,8 @@ export function telaCertificado(C, raiz) {
   // o nome vem primeiro e sozinho: o que se digita aparece no papel na hora; a conta é um convite à parte, depois do certificado
   const blocoNome = h('section', { class: 'cartao cert-nome-bloco' },
     h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Seu nome aparece assim', 'Your name appears like this')), campo,
-      h('small', {}, L('O certificado logo abaixo muda enquanto você digita.', 'The certificate below changes as you type.'))));
+      h('small', {}, L('O certificado logo abaixo muda enquanto você digita.', 'The certificate below changes as you type.'))),
+    h('div', { class: 'acoes esq' }, h('button', { class: 'btn tinta', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF'))));
   const blocoEmitir = usuario()
     ? h('section', { class: 'cartao cert-emitir' },
         h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
@@ -127,6 +128,5 @@ export function telaCertificado(C, raiz) {
     blocoNome, certificado,
     h('p', { class: 'cert-nota' }, L('Rat.rl é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Rat.rl is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')),
     blocoEmitir,
-    conquistas.length ? h('div', { class: 'cert-selos' }, h('p', { class: 'kicker' }, L('Selos ganhos', 'Badges earned')), conquistas.map(c => h('span', { class: 'cert-selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null,
-    h('div', { class: 'acoes esq' }, h('button', { class: 'btn vazado', type: 'button', onclick: () => print() }, L('Imprimir ou salvar em PDF', 'Print or save as PDF')))), rodape());
+    conquistas.length ? h('div', { class: 'cert-selos' }, h('p', { class: 'kicker' }, L('Selos ganhos', 'Badges earned')), conquistas.map(c => h('span', { class: 'cert-selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null), rodape());
 }

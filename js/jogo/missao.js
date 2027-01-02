@@ -52,7 +52,7 @@ export function telaMissao(C, raiz, id) {
     limpar(F.corpo).append(h('div', { class: 'cena-topo' }, cena(mundo.numero)), kicker(L(`missão ${mundo.missoes.indexOf(id) + 1}`, `mission ${mundo.missoes.indexOf(id) + 1}`)), h('h1', { tabindex: '-1' }, tx(mi.titulo)),
       fala(mi.quem, rico(mi.abertura)), mi.aparte ? fala(mi.aparte.quem, rico(mi.aparte.texto)) : null,
       h('section', { class: 'ideia' }, h('h2', {}, t('ideia')), ricoBlocos(mi.ideia)));
-    dizer(retomou ? t('retomando') : L('Leia o caso com calma. Quando quiser, comece.', 'Read the case at your own pace. Start when you like.'));
+    G.pose('aponta'); dizer(retomou ? t('retomando') : L('Leia o caso com calma. Quando quiser, comece.', 'Read the case at your own pace. Start when you like.'));
     limpar(F.botoes).append(botao(t('comecarMissao'), 'tinta', () => ir(1)));
     focarTitulo();
   }
@@ -69,12 +69,12 @@ export function telaMissao(C, raiz, id) {
       certezaEl, retorno);
     // a pergunta de certeza só aparece depois que a pessoa mexe na resposta (uma coisa de cada vez)
     if (certezaEl) ['change', 'input', 'click'].forEach(e => x.el.addEventListener(e, () => { if (!resolvido) certezaEl.hidden = false; }));
-    reagir(null);
+    reagir(null); G.pose(['contas', 'valores', 'numero', 'codigo'].includes(ex.tipo) ? 'lapis' : ['bancada', 'maquinas', 'jogar', 'politica'].includes(ex.tipo) ? 'aponta' : 'pensa');
     dizer(transf ? L('Situação nova, mesma ideia. Você consegue.', 'New situation, same idea. You can do it.') : ex.tipo === 'codigo' ? L('O Python aqui é de verdade. Rode quantas vezes quiser.', 'The Python here is real. Run it as many times as you like.') : ex.tipo === 'bancada' ? L('Preveja, rode e leia o caderno. Pode rodar quantas vezes quiser.', 'Predict, run and read the notebook. Run it as many times as you like.')
       : ex.tipo === 'maquinas' ? L('Cada ficha é uma informação. Gaste bem.', 'Every coin is a piece of information. Spend it well.')
       : ex.tipo === 'jogar' ? L('Sem relógio. Empurre, olhe o registro e empurre de novo.', 'No clock. Push, read the log and push again.')
       : ex.tipo === 'politica' ? L('Uma seta por casa. Pense no que vem depois dela.', 'One arrow per square. Think about what comes after it.')
-      : ['valores', 'contas', 'numero'].includes(ex.tipo) ? L('Papel e lápis ajudam. Calculadora também.', 'Pen and paper help. So does a calculator.') : L('Leia com calma. A dica está logo abaixo, se precisar.', 'Take your time. There\'s a hint just below if you need it.'));
+      : ['valores', 'contas', 'numero'].includes(ex.tipo) ? L('Papel e lápis ajudam. Calculadora também.', 'Pen and paper help. So does a calculator.') : L('Leia com calma. Se precisar, a dica está na barra de baixo.', 'Take your time. If you need it, the hint is in the bar below.'));
 
     const rotDica = () => (pista < n ? `${t('pedirDica')} ${pista + 1}/${n + 1}` : t('exemplo'));
     const dica = k => h('div', { class: 'retorno-dica' }, h('b', {}, L(`Dica ${k + 1}: `, `Hint ${k + 1}: `)), rico(ex.pistas[k], 'span'));
@@ -114,7 +114,7 @@ export function telaMissao(C, raiz, id) {
         limpar(F.botoes).append(botao(t('seguir'), 'tinta', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus({ preventScroll: true });
       } else {
-        E.registrarErro(id, r.detalhe || '');
+        E.registrarErro(id, r.detalhe || ''); if (certezaEl) certezaEl.hidden = true; // volta quando a pessoa mexer na resposta
         retorno.className = 'retorno nao';
         const dar = pista === 0 && !['bancada', 'maquinas', 'jogar'].includes(ex.tipo); // nessas, o aviso do que falta já é a dica
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, r.quase ? t('quase') : t('ainda')), certeza === 3 ? h('p', { class: 'calibra' }, t('surpresa')) : null,

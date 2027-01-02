@@ -2,7 +2,7 @@
 // só as redes (DQN e PPO) vêm prontas de conteudo/medidas.json, treinadas por ferramentas/treinar_redes.py, e a tela diz isso.
 import { tx, L } from './i18n.js';
 import { h, rico, limpar, anunciar } from './ui.js';
-import { rodarLab } from './labs.js';
+import { rodarLab, montarMesa } from './labs.js';
 import { comMedidas, MEDIDAS, curva, barras, desenharMesa, legendaMesa, contextoQ, velha, nomeMaquina, pct } from './medidas.js';
 
 let serie = 0;
@@ -12,7 +12,7 @@ const cumpre = (u, m) => vale(u.r, m) && serve(u.v, m);
 
 export function bancada(ex) {
   const n = ++serie, v = Object.fromEntries(ex.campos.map(c => [c.id, c.ini ?? null])), rodadas = []; let previu = null, rodando = false, travado = false, sujo = true; const LIM = ex.livre ? 60 : 9;
-  const volta = h('div', { class: 'ms-volta' }), entradas = [], estado = h('p', { class: 'cd-estado', role: 'status' });
+  const volta = h('div', { class: 'ms-volta' }), caderno = h('div', { class: 'ms-caderno' }), entradas = [], estado = h('p', { class: 'cd-estado', role: 'status' });
   const aviso = h('p', { class: 'ms-aviso', hidden: true }, L('Você mudou a configuração. Rode de novo.', 'You changed the setup. Run it again.'));
   const opcoes = (nome, ops, marcado, aoMudar) => ops.map((o, i) => { const id = `${nome}-${i}`, inp = h('input', { type: 'radio', name: nome, id, value: String(i), onchange: () => aoMudar(i) }); if (marcado === i) inp.checked = true; return h('div', { class: 'ms-op' }, inp, h('label', { for: id }, rico(o, 'span'))); });
   const prever = ex.prever ? h('fieldset', { class: 'ms-campo um prever' }, h('legend', {}, L('Antes de rodar: ', 'Before running: '), rico(ex.prever.q, 'span')), h('div', { class: 'ms-ops' }, opcoes(`pv${n}`, ex.prever.ops, null, i => { if (rodadas.length) return; previu = i; }))) : null;
@@ -27,13 +27,25 @@ export function bancada(ex) {
   }
   const dado = (k, r) => MEDIDAS[k][1](r[k]);
   function mostrar() {
-    const u = rodadas[rodadas.length - 1];
+    const u = rodadas[rodadas.length - 1], [um, ...mais] = desenhos(u).filter(Boolean); // o primeiro desenho fica ao lado das chaves; os outros, embaixo
     limpar(volta).append(
       h('dl', { class: 'visores' }, ex.colunas.slice(0, 3).map(k => h('div', { class: 'visor' }, h('dt', {}, MEDIDAS[k][0]()), h('dd', {}, dado(k, u.r))))),
       ex.prever && previu != null && (ex.prever.quando ? Object.entries(ex.prever.quando).every(([k, x]) => u.v[k] === x) : rodadas.length === 1) ? h('p', { class: 'bc-previu' }, h('b', {}, previu === ex.prever.certa ? L('Sua previsão bateu. ', 'Your prediction held. ') : L('Não foi o que você previu. ', 'Not what you predicted. ')), rico(ex.prever.fim, 'span')) : null,
-      desenhos(u),
-      ex.campos.length ? h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Caderno de rodadas', 'Notebook of runs') }, h('table', { class: 'tab-papel bc-tab' }, h('caption', {}, L('Caderno', 'Notebook')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '#'), ex.campos.map(c => h('th', { scope: 'col' }, tx(c.curto || c.rot))), ex.colunas.map(k => h('th', { scope: 'col', class: 'num' }, MEDIDAS[k][0]())))),
-        h('tbody', {}, rodadas.map((r, i) => h('tr', { class: i === rodadas.length - 1 ? 'ultima' : null }, h('th', { scope: 'row' }, String(i + 1)), ex.campos.map(c => h('td', { 'data-rot': tx(c.curto || c.rot) }, rot(c.id, r.v[c.id]))), ex.colunas.map(k => h('td', { class: 'num', 'data-rot': MEDIDAS[k][0]() }, dado(k, r.r)))))))) : null);
+      um);
+    limpar(caderno).append(mais.length ? h('div', { class: 'ms-mais' }, mais) : null, !ex.campos.length ? null : h('div', { class: 'tab-rolagem', tabindex: '0', role: 'region', 'aria-label': L('Caderno de rodadas', 'Notebook of runs') }, h('table', { class: 'tab-papel bc-tab' }, h('caption', {}, L('Caderno', 'Notebook')), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '#'), ex.campos.map(c => h('th', { scope: 'col' }, tx(c.curto || c.rot))), ex.colunas.map(k => h('th', { scope: 'col', class: 'num' }, MEDIDAS[k][0]())))),
+        h('tbody', {}, rodadas.map((r, i) => h('tr', { class: i === rodadas.length - 1 ? 'ultima' : null }, h('th', { scope: 'row' }, String(i + 1)), ex.campos.map(c => h('td', { 'data-rot': tx(c.curto || c.rot) }, rot(c.id, r.v[c.id]))), ex.colunas.map(k => h('td', { class: 'num', 'data-rot': MEDIDAS[k][0]() }, dado(k, r.r)))))))));
+    equilibrar(u.q, mais);
+  }
+  /** no computador, a coluna dos resultados acompanha a das chaves: sobe o próximo desenho, se couber, e a curva cresce no que sobrar. */
+  function equilibrar(q, mais) {
+    const lado = volta.parentElement, chaves = lado.previousElementSibling, alto = e => e.getBoundingClientRect();
+    if (!lado.isConnected) return;
+    const doLado = alto(lado).left > alto(chaves).right; chaves.style.alignSelf = 'start';
+    const falta = () => alto(chaves).bottom - alto(volta.lastElementChild).bottom;
+    if (doLado) while (mais.length && falta() > 300) { const d = mais.shift(), onde = d.parentElement; volta.append(d); if (falta() < -160) { onde.prepend(d); break; } if (!onde.children.length) onde.remove(); }
+    const fig = volta.querySelector('.curva'); // redesenhada no tamanho real, para os números não encolherem
+    if (fig) { const svg = alto(fig.querySelector('svg')), sobra = doLado ? Math.max(0, falta()) : 0; fig.replaceWith(curva(q.curva, Math.round(svg.width), Math.round(Math.min(480, Math.max(210, svg.height + sobra))))); }
+    chaves.style.alignSelf = '';
   }
   function desenhos({ q, v: cfg }) {
     const leg = ex.campos.map(c => rot(c.id, cfg[c.id])).join(' · '), quad = (tit, ...x) => h('div', { class: 'quadro' }, h('p', { class: 'q-tit' }, tit), x);
@@ -56,12 +68,15 @@ export function bancada(ex) {
     mostrar(); pintarMetas(); if (volta.getBoundingClientRect().top > innerHeight - 160 || volta.getBoundingClientRect().top < 0) volta.scrollIntoView({ block: 'start', behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth' }); // no celular o resultado fica abaixo do botão
     anunciar(ex.colunas.map(k => `${MEDIDAS[k][0]()}: ${dado(k, x.r)}`).join('; '));
   }
+  const pedido = ex.livre ? null : h('div', { class: 'ms-pedido' }, h('p', { class: 'q-tit' }, L('O que se pede', 'The goal')), metas);
   const bt = h('button', { type: 'button', class: 'btn tinta ms-soltar', onclick: executa }, L('Rodar', 'Run'));
-  const vazia = () => limpar(volta).append(h('div', { class: 'ms-vazia' }, h('img', { src: 'img/pecas/maquina-a.webp', alt: '', width: 170, height: 320 }), h('p', {}, L('A máquina está desligada. Escolha a configuração e rode.', 'The machine is off. Choose a setup and run it.'))));
+  // antes da primeira rodada, a mesa ou as máquinas do exercício já estão à vista
+  const parada = () => { const fx = { ...ex.fixos, ...(ex.daMesa?.() || {}) }, n = Array.isArray(fx.ps) ? (Array.isArray(fx.ps[0]) ? fx.ps[0].length : fx.ps.length) : 1; return fx.mesa ? [desenharMesa(montarMesa(fx), {}), legendaMesa(montarMesa(fx))] : h('div', { class: 'ms-fila' }, Array.from({ length: n }, (_, i) => h('figure', {}, h('img', { src: `img/pecas/maquina-${'abcde'[i]}.webp`, alt: '', width: 170, height: 320 }), n > 1 ? h('figcaption', {}, nomeMaquina(i)) : null))); };
+  const vazia = () => limpar(volta).append(h('dl', { class: 'visores-off' }, ex.colunas.slice(0, 3).map(k => h('div', { class: 'visor' }, h('dt', {}, MEDIDAS[k][0]()), h('dd', {}, '– –')))), h('div', { class: 'ms-vazia' }, parada(), h('p', {}, L('A máquina está parada. Escolha a configuração e rode.', 'The machine is idle. Choose a setup and run it.')))); if (ex.campos.length) limpar(caderno).append(h('div', { class: 'cad-vazio' }, h('b', {}, L('Caderno', 'Notebook')), h('span', {}, L('Cada rodada vira uma linha aqui, para você comparar.', 'Each run becomes a line here, so you can compare.'))));
   vazia(); pintarMetas();
   return {
-    el: h('div', { class: 'bancada' }, h('div', { class: 'ms-bilhete' }, ex.livre ? null : h('div', { class: 'ms-pedido' }, h('p', { class: 'q-tit' }, L('O que se pede', 'The goal')), metas), prever, campos, bt, estado,
-      h('p', { class: 'small guardado' }, ex.lab === 'redes' ? L('Redes treinadas antes, com Stable-Baselines3, em 5 sementes. Aqui você vê as curvas guardadas.', 'Networks trained beforehand with Stable-Baselines3, over 5 seeds. Here you see the stored curves.') : L('Tudo é calculado agora, no seu aparelho. A mesma configuração dá sempre o mesmo resultado.', 'Everything is computed now, on your device. The same setup always gives the same result.'))), h('div', { class: 'ms-lado' }, aviso, volta)),
+    el: h('div', { class: 'bancada tampo' }, prever ? h('div', { class: 'ms-faixa' }, prever) : null, h('div', { class: 'ms-bilhete' }, pedido, campos, bt, estado,
+      h('p', { class: 'small guardado' }, ex.lab === 'redes' ? L('Redes treinadas antes, com Stable-Baselines3, em 5 sementes. Aqui você vê as curvas guardadas.', 'Networks trained beforehand with Stable-Baselines3, over 5 seeds. Here you see the stored curves.') : L('Tudo é calculado agora, no seu aparelho. A mesma configuração dá sempre o mesmo resultado.', 'Everything is computed now, on your device. The same setup always gives the same result.'))), h('div', { class: 'ms-lado' }, aviso, volta), caderno),
     focar: () => bt, valores: () => ({ ...v }), mudou, rodadas: () => rodadas,
     // o caderno como planilha: uma linha por rodada, com as medidas sem arredondar
     csv() { const q = x => `"${String(x).replaceAll('"', '""')}"`; return [[...ex.campos.map(c => tx(c.curto || c.rot)), ...ex.colunas.map(k => MEDIDAS[k][0]())].map(q).join(','), ...rodadas.map(r => [...ex.campos.map(c => q(rot(c.id, r.v[c.id]))), ...ex.colunas.map(k => r.r[k].toFixed(4))].join(','))].join('\r\n'); },
@@ -71,7 +86,7 @@ export function bancada(ex) {
       const u = rodadas[rodadas.length - 1], fm = (ex.metas || []).filter(m => !cumpre(u, m)), fc = cobre();
       if (!fm.length && !fc.length) return { ok: true, detalhe: `rodadas ${rodadas.length}` };
       return { ok: false, quase: fm.length + fc.length === 1 && rodadas.length > 1, detalhe: `metas ${fm.length}`, porque: fm[0]?.porque,
-        msg: fm.length ? L('A última rodada ainda não cumpre tudo o que se pede. Veja a lista com ○.', 'The last run doesn\'t meet everything yet. See the list with ○.') : L(`Falta rodar também: ${fc.flatMap(([id, vs]) => vs.map(x => rot(id, x))).join(', ')}.`, `Still to run: ${fc.flatMap(([id, vs]) => vs.map(x => rot(id, x))).join(', ')}.`) };
+        msg: fm.length ? L(`A última rodada ainda não chegou lá. Falta: ${tx(fm[0].t).replace(/[*`]/g, '').replace(/^./, c => c.toLowerCase())}.`, `The last run isn't there yet. Missing: ${tx(fm[0].t).replace(/[*`]/g, '').replace(/^./, c => c.toLowerCase())}.`) : L(`Falta rodar também: ${fc.flatMap(([id, vs]) => vs.map(x => rot(id, x))).join(', ')}.`, `Still to run: ${fc.flatMap(([id, vs]) => vs.map(x => rot(id, x))).join(', ')}.`) };
     },
     travar() { travado = true; bt.disabled = true; entradas.forEach(([, f]) => f.querySelectorAll('input').forEach(i => { i.disabled = true; })); },
   };

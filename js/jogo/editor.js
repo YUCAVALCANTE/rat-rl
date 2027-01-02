@@ -21,8 +21,14 @@ export function colorir(cod, lingua) {
   }
   fr.append(cod.slice(u)); return fr;
 }
+/** Uma caixa por linha: se a linha não couber no celular, a continuação dobra com recuo maior que o dela, e o bloco do Python continua legível. */
+export function emLinhas(cod, lingua) {
+  const caixas = cod.split('\n').map(l => { const c = h('span', { class: 'cl' }); c.style.setProperty('--r', l.match(/^ */)[0].length); return c; }); let n = 0;
+  for (const no of [...colorir(cod, lingua).childNodes]) no.textContent.split('\n').forEach((p, i) => { if (i) caixas[n++].append('\n'); if (p) caixas[n].append(no.nodeType === 1 ? h('span', { class: no.className }, p) : p); });
+  return caixas;
+}
 // Trecho de código só para ler
-export const trecho = (cod, rotulo, lingua) => h('pre', { class: 'trecho', tabindex: '0', role: 'region', 'aria-label': rotulo || L('Trecho de código Python', 'Python code snippet') }, h('code', {}, colorir(cod.replace(/\n$/, ''), lingua)));
+export const trecho = (cod, rotulo, lingua) => h('pre', { class: 'trecho', tabindex: '0', role: 'region', 'aria-label': rotulo || L('Trecho de código Python', 'Python code snippet') }, h('code', {}, emLinhas(cod.replace(/\n$/, ''), lingua)));
 
 export function criarEditor({ codigo, rotulo, aoMudar, extra, comLacuna }) {
   const area = h('textarea', { class: 'ed-area', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': rotulo || L('Código Python', 'Python code') });

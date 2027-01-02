@@ -4,7 +4,7 @@
 // Nada depende só de cor: prova tem ✓ ou ✕ e a palavra.
 import { t, tx, L } from './i18n.js';
 import { h, rico, limpar, anunciar } from './ui.js';
-import { trecho, colorir, criarEditor } from './editor.js';
+import { trecho, emLinhas, criarEditor } from './editor.js';
 import { preparar, rodar, parar } from './python.js';
 
 let serie = 0;
@@ -18,7 +18,7 @@ const varal = (itens, titulo) => h('div', { class: 'quadro q-varal' }, h('p', { 
 export function cacar(ex) {
   const n = ++serie, caixas = {}, arq = tx(ex.arquivo), certo = new Set(ex.alvos);
   const lista = h('div', { class: 'df df-cacar', role: 'group', 'aria-label': L(`Linhas de ${arq}: marque`, `Lines of ${arq}: mark`) }, ex.linhas.map((o, i) => {
-    const l = tx(o), corpo = h('code', {}, colorir(l || ' ', LING(arq)));
+    const l = tx(o), corpo = h('code', {}, emLinhas(l || ' ', LING(arq)));
     if (!l.trim()) return h('div', { class: 'df-l' }, h('span', { class: 'df-c' }), corpo);
     const id = `dl${n}-${i}`, c = h('input', { type: 'checkbox', id, onchange: () => lista.querySelectorAll('.certa,.errada').forEach(x => x.classList.remove('certa', 'errada')) }); caixas[i] = c;
     return h('div', { class: 'df-l df-m' }, h('span', { class: 'df-c' }, c), h('label', { for: id }, corpo));
@@ -77,7 +77,7 @@ export function codigo(ex) {
   let ult = null, rodando = false, falhas = 0;
   const painel = h('div', { class: 'cd-painel' }), estado = h('p', { class: 'cd-estado', role: 'status' });
   const ed = criarEditor({ codigo: ex.rascunho?.ler() || tx(ex.inicial), rotulo: L(`Editor de Python: ${tx(ex.arquivo)}`, `Python editor: ${tx(ex.arquivo)}`), aoMudar: x => { ex.rascunho?.guardar(x === tx(ex.inicial) ? null : x); if (ult) { painel.classList.add('velha'); ult = null; } } });
-  const bRodar = h('button', { type: 'button', class: 'btn azul cd-rodar', onclick: () => (rodando ? parar() : executa()) }, L('Rodar', 'Run'));
+  const bRodar = h('button', { type: 'button', class: 'btn tinta cd-rodar', onclick: () => (rodando ? parar() : executa()) }, L('Rodar', 'Run'));
   function espera(txt, extra) { limpar(estado).append(txt, extra || ''); }
   async function executa() {
     if (rodando) return null;

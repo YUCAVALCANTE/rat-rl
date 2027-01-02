@@ -49,13 +49,13 @@ export function legendaMesa(m) {
 
 // ---------- a curva, com a faixa entre a pior e a melhor semente ----------
 const EIXO = { jogadas: () => L('fichas', 'coins'), partidas: () => L('partidas de treino', 'training games'), lotes: () => L('lotes de treino', 'training batches'), passos: () => L('jogadas de treino', 'training moves'), instantes: () => L('instantes', 'time steps') };
-export function curva(c, nomeY) {
-  const W = innerWidth < 720 ? 350 : 560, H = 230, E = 52, B = 34, T = c.teto != null ? 32 : 14, D = 12, todos = [...c.y, ...(c.min || []), ...(c.max || []), c.teto, c.piso, c.topo].filter(x => x != null && isFinite(x)); let lo = Math.min(...todos), hi = Math.max(...todos);
+export function curva(c, W = innerWidth < 720 ? 350 : 480, H = 230) {
+  const E = 52, B = 34, T = c.teto != null ? 32 : 14, D = 12, todos = [...c.y, ...(c.min || []), ...(c.max || []), c.teto, c.piso, c.topo].filter(x => x != null && isFinite(x)); let lo = Math.min(...todos), hi = Math.max(...todos);
   if (c.piso == null && c.min) { const k = [...c.min].sort((a, b) => a - b); lo = Math.max(lo, k[Math.floor(k.length * 0.1)] * (k[0] < 0 ? 1.15 : 1)); } // um começo desastroso não achata o resto
   if (hi - lo < 1e-6) { hi += 1; lo -= 1; } const fol = (hi - lo) * 0.05, a = c.piso ?? lo - fol, b = (c.topo ?? hi) + fol, n = c.y.length, X = i => E + (W - E - D) * (n > 1 ? i / (n - 1) : 0), Y = v => T + (H - T - B) * (1 - (Math.max(a, Math.min(b, v)) - a) / (b - a)), pt = L_ => L_.map((v, i) => `${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('L');
   const marcas = [0, 1, 2, 3].map(k => a + (b - a) * k / 3), cas = b - a < 2 ? 2 : b - a < 20 ? 1 : 0, teto = { simples: () => L('regra simples', 'simple rule') }[c.tetoNome]?.() || L('máximo possível', 'best possible');
   const desc = L(`Curva: começa em ${br(c.y[0], cas)} e termina em ${br(c.y[n - 1], cas)}.`, `Curve: starts at ${br(c.y[0], cas)} and ends at ${br(c.y[n - 1], cas)}.`);
-  return h('figure', { class: 'curva' }, nomeY ? h('p', { class: 'cv-y' }, nomeY) : null, s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': desc }, c.zona ? s('rect', { x: E, width: W - E - D, y: Y(c.zona[1]), height: Y(c.zona[0]) - Y(c.zona[1]), class: 'cv-zona' }) : null, marcas.map(v => [s('path', { d: `M${E} ${Y(v)}H${W - D}`, class: 'cv-grade' }), s('text', { x: E - 7, y: Y(v) + 5, class: 'cv-num', 'text-anchor': 'end' }, br(v, cas))]),
+  return h('figure', { class: 'curva' }, s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': desc }, c.zona ? s('rect', { x: E, width: W - E - D, y: Y(c.zona[1]), height: Y(c.zona[0]) - Y(c.zona[1]), class: 'cv-zona' }) : null, marcas.map(v => [s('path', { d: `M${E} ${Y(v)}H${W - D}`, class: 'cv-grade' }), s('text', { x: E - 7, y: Y(v) + 5, class: 'cv-num', 'text-anchor': 'end' }, br(v, cas))]),
     c.min ? s('path', { d: `M${pt(c.max)}L${c.min.map((v, i) => [X(i), Y(v)]).reverse().map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`, class: 'cv-faixa' }) : null, c.teto != null ? [s('path', { d: `M${E} ${Y(c.teto)}H${W - D}`, class: 'cv-teto' }), s('text', { x: W - D - 4, y: Y(c.teto) - 7, class: 'cv-num cv-tn', 'text-anchor': 'end' }, teto)] : null,
     s('path', { d: `M${pt(c.y)}`, class: 'cv-linha' }), s('text', { x: E, y: H - 8, class: 'cv-num' }, c.ini ? int(c.ini) : '0'), s('text', { x: W - D, y: H - 8, class: 'cv-num', 'text-anchor': 'end' }, `${int(c.fim)} ${EIXO[c.eixo]()}`)),
     c.min ? h('figcaption', { class: 'small' }, L('Linha: média das sementes. Faixa: da pior à melhor.', 'Line: mean across seeds. Band: from worst to best.')) : null);
@@ -63,7 +63,8 @@ export function curva(c, nomeY) {
 /** barras deitadas: nome, trilho e valor escrito. */
 export function barras(bs, { max = null, fmt = meio, legenda = null } = {}) {
   const m = max ?? (Math.max(...bs.map(b => Math.abs(b[1]))) || 1);
-  return h('figure', { class: 'barras' }, h('ol', {}, bs.map(([w, v]) => { const i = h('i', { class: v < 0 ? 'neg' : null }); i.style.width = `${Math.max(1, Math.abs(v) / m * 100)}%`; return h('li', {}, h('span', { class: 'bar-w' }, MEDIDAS[w]?.[0]() || w), h('span', { class: 'bar-t', 'aria-hidden': 'true' }, i), h('span', { class: 'bar-v' }, fmt(v))); })), legenda ? h('figcaption', { class: 'small' }, tx(legenda)) : null);
+  const neg = bs.some(b => b[1] < -1e-9), larg = v => Math.max(1, Math.abs(v) / m * (neg ? 50 : 100)); // com valor negativo, o zero fica no meio do trilho
+  return h('figure', { class: `barras${neg ? ' com-zero' : ''}` }, h('ol', {}, bs.map(([w, v]) => { const i = h('i', { class: v < 0 ? 'neg' : null }); i.style.width = `${larg(v)}%`; if (neg) i.style.marginLeft = `${v < 0 ? 50 - larg(v) : 50}%`; return h('li', {}, h('span', { class: 'bar-w' }, MEDIDAS[w]?.[0]() || w), h('span', { class: 'bar-t', 'aria-hidden': 'true' }, i), h('span', { class: 'bar-v' }, fmt(v))); })), legenda ? h('figcaption', { class: 'small' }, tx(legenda)) : null);
 }
 export const nomeMaquina = i => L(`Máquina ${'ABCDE'[i]}`, `Machine ${'ABCDE'[i]}`);
 export function contextoQ({ Q, ve }, nomes) { // o que o agente aprendeu em cada situação

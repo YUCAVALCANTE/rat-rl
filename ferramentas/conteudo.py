@@ -161,9 +161,9 @@ def valores(enunciado, m, casas, explica, pistas, gama=0.9, voltas=None, pol=Non
     return _base("valores", enunciado, explica, pistas, contexto, mesa=m, casas=casas, gama=gama, voltas=voltas, pol=pol, mostra=mostra, tolerancia=tolerancia, dicaErro=dica_erro)
 def conta(rot, v, porque, tol=0.006, unidade=None): return {"rot": rot, "v": v, "tol": tol, "porque": porque, **({"unidade": unidade} if unidade else {})}
 def contas(enunciado, linhas, explica, pistas, contexto=None): return _base("contas", enunciado, explica, pistas, contexto, linhas=linhas)
-def preferir(enunciado, partidas, nomes, pares, topo, msg, explica, pistas, acima=None, contexto=None):
-    """partidas = [(texto, [características])]; pares = [(i, j)]; topo = a partida que deve ficar em primeiro; acima = quantas do começo da lista precisam vencer todas as outras."""
-    return _base("preferir", enunciado, explica, pistas, contexto, partidas=[{"t": t, "x": x} for t, x in partidas], nomes=nomes, pares=pares, topo=topo, acima=acima, msg=msg)
+def preferir(enunciado, partidas, nomes, pares, topo, msg, explica, pistas, acima=None, contexto=None, mesa=None, cams=None, vezes=None):
+    """partidas = [(texto, [características])]; pares = [(i, j)]; topo = a partida que deve ficar em primeiro; acima = quantas do começo da lista precisam vencer todas as outras; mesa, cams e vezes desenham cada partida em miniatura (caminho da bola e quantas vezes ela repetiu a última batida)."""
+    return _base("preferir", enunciado, explica, pistas, contexto, partidas=[{"t": t, "x": x, **({"cam": cams[i]} if cams else {}), **({"vezes": vezes[i]} if vezes and vezes[i] else {})} for i, (t, x) in enumerate(partidas)], mesa={"mapa": mesa, "premio": {"passo": -1, "E": 10, "R": -10, "B": 4}} if mesa else None, nomes=nomes, pares=pares, topo=topo, acima=acima, msg=msg)
 def montar(enunciado, explica, pistas, nota=None, contexto=None): return _base("montar", enunciado, explica, pistas, contexto, nota=nota)
 
 def caso(nome, depois="", antes="", espera="passa", porque=None):

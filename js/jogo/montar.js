@@ -45,7 +45,7 @@ export function montar(ex) {
   const pintar = mapa => limpar(lista).append(conferirMesa(mapa).map(([ok, x]) => h('li', { class: ok ? 'passou' : '' }, h('span', { 'aria-hidden': 'true' }, ok ? '✓ ' : '○ '), h('span', { class: 'visualmente-oculto' }, ok ? L('Cumprido: ', 'Met: ') : L('Falta: ', 'To do: ')), h('span', {}, x))));
   const ed = editor({ mapa: ini, aoMudar: pintar }); pintar(ini);
   return {
-    el: h('div', { class: 'montar-mesa' }, h('p', { class: 'cb-campo' }, h('label', { for: 'mm-nome' }, L('O nome da sua mesa', 'The name of your table')), nomeEl), h('div', { class: 'of-duas' }, ed.el, h('div', { class: 'ms-pedido' }, h('p', { class: 'q-tit' }, L('A mesa precisa de', 'The table needs')), lista)), ex.nota ? rico(ex.nota, 'p', { class: 'small' }) : null),
+    el: h('div', { class: 'montar-mesa' }, h('p', { class: 'cb-campo' }, h('label', { for: 'mm-nome' }, L('O nome da sua mesa', 'The name of your table')), nomeEl), h('div', { class: 'of-duas tampo' }, ed.el, h('div', { class: 'ms-pedido' }, h('p', { class: 'q-tit' }, L('A mesa precisa de', 'The table needs')), lista)), ex.nota ? rico(ex.nota, 'p', { class: 'small' }) : null),
     focar: () => nomeEl, recomecar: h('button', { type: 'button', class: 'btn vazado', onclick: () => ed.trocar(MESAS[0].mapa) }, L('Limpar a mesa', 'Clear the table')),
     conferir() {
       const f = conferirMesa(ed.mapa()).filter(x => !x[0]), nome = nomeEl.value.trim(); if (!nome) return { vazio: L('Dê um nome para a mesa.', 'Give the table a name.') };

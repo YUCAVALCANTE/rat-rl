@@ -32,10 +32,9 @@ export const LABS = {
     return { r: { final: M.media(X.map(x => x.a.pontos)), saida: 100 * M.media(X.map(x => x.a.saida)), cobertura: 100 * M.media(X.map(x => x.cobertura)) }, q: { mesa: { m, pol: X[0].pol, N: X[0].N.map(n => n && n.reduce((a, b) => a + b, 0)) } } };
   },
   real(v) {
-    const g = v.gama ?? 0.95, real = montarMesa({ ...v, incl: v.inclReal }), sim = v.treino === 'mistura' ? [0, 0.1, 0.2, 0.3, 0.4].map(i => montarMesa({ ...v, incl: i })) : [montarMesa({ ...v, incl: v.treino })];
-    const ms = Array.from({ length: SEM }, (_, i) => { // treina no simulador, com a mesa sorteada a cada partida quando há mistura
-      const r = M.sorte(i * 7 + 1), T0 = sim[0], mm = { ...T0, T: T0.T }; let Q = null; if (sim.length === 1) Q = M.treinar(mm, { alg: 'q', alfa: 0.1, gama: g, eps: 0.2, episodios: 2500 }, i + 1);
-      else { const m2 = { ...T0, T: T0.T.map((t, s) => t && t.map((_, a) => { const J = sim.flatMap(z => z.T[s][a].map(([p, ...k]) => [p / sim.length, ...k])); return J; })) }; Q = M.treinar(m2, { alg: 'q', alfa: 0.1, gama: g, eps: 0.2, episodios: 2500 }, i + 1); }
+    const g = v.gama ?? 0.95, real = montarMesa({ ...v, incl: v.inclReal }), sim = (v.treino === 'mistura' ? [0.1, 0.2, 0.3, 0.4, 0.5] : [v.treino]).map(incl => montarMesa({ ...v, incl }));
+    const ms = Array.from({ length: SEM }, (_, i) => { // treina no simulador; com sorteio, cada partida cai numa mesa diferente
+      const r = M.sorte(i * 7 + 1), Q = M.treinar(sim[0], { alg: 'q', alfa: 0.1, gama: g, eps: 0.2, episodios: 2500, sorteadas: sim.length > 1 ? sim : null }, i + 1);
       return { pol: Q.pol, s: M.media(sim.map(z => M.avaliar(z, Q.pol, 60, 5 + Math.floor(r() * 99)).pontos)), x: M.avaliar(real, Q.pol, 200) };
     });
     return { r: { sim: M.media(ms.map(x => x.s)), pontos: M.media(ms.map(x => x.x.pontos)), ralo: 100 * M.media(ms.map(x => x.x.ralo)), saida: 100 * M.media(ms.map(x => x.x.saida)) }, q: { mesa: { m: real, pol: ms[0].pol } } };

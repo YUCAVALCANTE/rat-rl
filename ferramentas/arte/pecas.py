@@ -54,10 +54,36 @@ def letreiro(k):
 def og(R):
     palco(R, w=1200, h=630, cx=860, cy=310, k=.86); R.camada(F([(-30,540), (400,520), (860,512), (1230,530), (1230,700,1), (-30,700,1)], '#000'), '#b0713a', 'madeira', b=10, alt=6, cont=OL); bumper(R, 1130, 92, 50, LAR); bumper(R, 500, 470, 44, AMA); ratao(R, 860, 588, 1.16, humor='feliz')
     R.w, R.h = 1200, 630; D = Desl(R, -6, 96); logo(D); R.tinta(letra('Aprendizado por reforço', 268, 390, 38, 'forte', cor=CRE)+letra('do zero ao PPO', 268, 434, 38, 'forte', cor=AMA))
+def pose(n):
+    """O Rat nas telas: pensando, apontando para a mesa, com lápis, em festa (acertou) e procurando a bola no ralo (404)."""
+    def f(R):
+        c = Cx(R, 0, 0); L2 = (OC, 2.6)
+        if n == 'pensa':
+            ratao(R, 0, 0, bola_=False, olhar=(5, -5), bracos=([(-70,-220), (-116,-184), (-70,-150), (-20,-152)], [(68,-206), (112,-164), (138,-178), (126,-214), (64,-228)]))
+            c(el(54,-232,15,14)+''.join(F(tubo([(56,-234+j*8), (40,-240+j*8), (26,-238+j*7)], 6, 4.4), '#000') for j in range(3)), ROSA, b=6, cont=L2)
+        elif n == 'aponta':
+            ratao(R, 0, 0, bola_=False, olhar=(-6, 0), bracos=([(-70,-220), (-118,-218), (-132,-236)], [(70,-220), (112,-182), (100,-130)]))
+            c(F(tubo([(-136,-238), (-152,-246), (-168,-254)], 7, 5), '#000'), ROSA, b=5, cont=L2)
+        elif n == 'lapis':
+            ratao(R, 0, 0, bola_=False, olhar=(-2, 7), bracos=([(-70,-220), (-118,-176), (-58,-142)], [(70,-220), (118,-180), (52,-150)]))
+            b = lousa(R, -14, -118, 124, 88, -5); b(''.join(tr([(-46, -24+i*16), (18 if i < 3 else -8, -24+i*16)], 4) for i in range(4)), '#8a5a38', 'liso', b=1, alt=0, sombra=0)
+            k = Cx(R, 44, -142, 1, 38); k(ret(-7, -62, 14, 62, 3), AMA, 'aero', b=5, alt=4, cont=L2); k(F([(-7,0,1), (7,0,1), (0,18,1)], '#000', n=2), CRE, b=3, cont=L2); k(ret(-7, -72, 14, 12, 4), ROSA, b=4, cont=L2)
+            c(el(56,-152,15,13)+''.join(F(tubo([(58,-160+j*8), (46,-164+j*8), (38,-160+j*8)], 6, 4.4), '#000') for j in range(3)), ROSA, b=6, cont=L2); c(el(-74,-112,13,15)+''.join(F(tubo([(-74,-120+j*8), (-62,-122+j*8), (-54,-119+j*8)], 6, 4.4), '#000') for j in range(3)), ROSA, b=6, cont=L2)
+        elif n == 'festa':
+            ratao(R, 0, 0, humor='feliz', bola_=False, bracos=([(-70,-220), (-124,-236), (-134,-300)], [(70,-220), (124,-236), (140,-306)])); bola(c, 148, -352, 34)
+            [c(estrela(x, y, q, q*.45), AMA, 'lampada', b=5, cont=(OC, 2.4)) for x, y, q in ((-140,-392,24), (196,-252,18), (-148,-214,14))]
+    return lambda: solta(400, 484, (-172, -450, 400, 484), f, f'rat-{n}.webp')
+def no_ralo(R):
+    """O Rat debruçado no ralo, com a lanterna, atrás da bola que sumiu."""
+    c = Cx(R, 0, 0); c(el(0, 20, 190, 46), '#dfe4e8', 'cromo', b=12, alt=6, cont=OL); c(el(0, 18, 160, 34), OC, 'liso', b=14, alt=0, sombra=0, cont=(OC, 2)); R.camada(el(-62, 20, 66, 19), '#8a6a34', 'liso', b=10, alt=0, sombra=0); R.camada(el(-62, 20, 48, 13), '#f2cf72', 'liso', b=8, alt=0, sombra=0)
+    ratao(R, -6, -36, .82, humor='preocupa', bola_=False, olhar=(4, 9), bracos=([(-70,-220), (-126,-176), (-150,-90)], [(70,-220), (122,-170), (128,-76)]))
+    k = Cx(R, -142, -106, .8, 52); k(ret(-40, -12, 50, 24, 6), AMA, 'metal', b=8, alt=4, cont=OL); k(ret(8, -18, 26, 36, 6), LAR, 'metal', b=8, alt=4, cont=OL); k(el(35, 0, 7, 17), '#fff3b8', 'lampada', b=5, cont=OL)
 CORM = {'a': (VIN, LAR), 'b': (TUR2, AMA), 'c': (ROX, TUR), 'd': ('#a5411a', VIN), 'e': ('#1b2f5c', LAR)}
 def tarefas():
     T = {}
     for h_ in ('normal', 'pisca', 'feliz', 'preocupa'): s = '' if h_ == 'normal' else f'-{h_}'; T['bichos', f'rat{s}'] = lambda h_=h_, s=s: solta(400, 484, (-172, -450, 400, 484), lambda R: ratao(R, 0, 0, humor=h_), f'rat{s}.webp')
+    for n_ in ('pensa', 'aponta', 'lapis', 'festa'): T['poses', n_] = pose(n_)
+    T['poses', 'ralo'] = lambda: solta(440, 480, (-210, -400, 440, 480), no_ralo, 'rat-no-ralo.webp')
     T['bichos', 'mola'] = lambda: solta(400, 440, (-190, -416, 400, 440), lambda R: tartaruga(R, 0, 0), 'mola.webp'); T['bichos', 'zip'] = lambda: solta(440, 440, (-200, -240, 440, 440), lambda R: beijaflor(R, 0, 0), 'zip.webp'); T['bichos', 'placar'] = lambda: solta(340, 300, (-170, -150, 340, 300), lambda R: placar(R, 0, 0, txt='888'), 'placar.webp')
     for p_ in (0, 1): T['bichos', f'corre{p_}'] = lambda p_=p_: solta(380, 150, (-205, -138, 380, 150), lambda R: ratinho(R, 0, 0, 1, p_), f'rat-corre-{p_}.webp', 1)
     def ret_(nome, cor, f): return lambda: solta(200, 200, (-100, -100, 200, 200), lambda R: (R.camada(el(0, 0, 97), '#dfe4e8', 'cromo', b=8, alt=0, cont=(OC, 2)), R.camada(el(0, 0, 86), cor, 'aero', b=12, alt=0, cont=(OC, 2)), f(R), [setattr(R, 'A', R.A*R._r(el(0, 0, 98.5))[..., 3])]), f'retrato-{nome}.webp', 1.4)

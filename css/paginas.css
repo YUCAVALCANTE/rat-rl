@@ -53,3 +53,7 @@ body { display: flex; flex-direction: column; } body > main { flex: 1 0 auto; wi
 }
 @media (max-width: 480px) { .turma ul { grid-template-columns: minmax(0, 1fr); } .fatos { gap: .6rem 1.4rem; } }
 @media print { html::before, body::before, body::after, .topo, .rodape, .acoes { display: none !important; } .papel { box-shadow: none; break-inside: avoid; } .parte > h2, .parte-frase, .indice b, .indice a, .turma h2 { color: #000; text-shadow: none; } }
+
+.aula-regra { margin-bottom: 1.3rem; } .aula-regra b { margin-bottom: .35rem; }
+@media (max-width: 480px) { .fatos { display: grid; grid-template-columns: 1fr 1fr; } }
+input[type=radio][name=linha] { border: 2.5px solid var(--tinta); background: radial-gradient(circle at 40% 32%, #b8a7aa, #6a5b5f); } input[type=radio][name=linha]:checked { background: radial-gradient(circle at 42% 36%, #fff 0 18%, #ffe98f 45%, #f0a51c); box-shadow: 0 0 9px #f7c43a; } label:has(> input[name=linha]) { background: linear-gradient(#fffaf0, #ead9b2); border: 2.5px solid var(--tinta); border-radius: 14px; box-shadow: 0 3px 0 var(--tinta); } label:has(> input[name=linha]:checked) { background: linear-gradient(#ffeaa8, var(--ambar)); font-weight: 700; }

@@ -104,18 +104,20 @@ function telaInicio() {
   andarNoMapa(raiz.querySelector('.marco-anda'), [...raiz.querySelectorAll('.mapa [data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), String(prox ? C.missoes[prox].mundo : ''), { olha: 1 });
 }
 
+let porque = ''; // por que a pessoa voltou ao salão em vez de entrar numa máquina coberta
 function salao() {
   const prox = proximaMissao(C), tudo = totalFeitas(C) >= C.ordem.length, comecou = Object.keys(E.estado().missoes).length;
   const ato = k => h('li', { class: `ato ato-${k}` }, h('div', { class: 'ato-alto' }, h('img', { src: `img/letreiro-${k}.webp`, alt: '', width: 580, height: 130, loading: 'lazy' }), h('h3', { class: 'ato-nome' }, h('span', {}, t('ato', { n: k })), ' ', h('b', {}, tx(C.atos[k - 1].nome))), h('p', {}, tx(C.atos[k - 1].frase))),
     h('ol', { class: 'trechos' }, C.mundos.filter(m => m.ato === k).map(m => {
       const lib = mundoLiberado(C, m), f = feitasNoMundo(m), n = m.missoes.length, nn = String(m.numero).padStart(2, '0'), aqui = prox && m.missoes.includes(prox);
       const estado = f === n ? 'pronto' : lib ? 'traco' : 'pano';
-      const corpo = [h('span', { class: 'movel', 'aria-hidden': 'true' }, maquina(m.numero, estado), lib ? cena(m.numero, f) : null), aqui ? h('span', { class: 'tr-aqui' }, comecou ? L('você está aqui', 'you are here') : L('comece aqui', 'start here')) : null,
-        h('span', { class: 'tr-nome' }, h('b', {}, `${nn}. ${nomeMundo(m.numero)}`, getLang() === 'pt' ? h('i', { lang: 'en' }, NOME_MUNDO[m.numero - 1][1]) : null), h('span', { class: 'tr-tema' }, tx(m.tema)),
-          h('span', { class: 'tr-riscos', 'aria-hidden': 'true' }, m.missoes.map((_, i) => h('i', { class: i < f ? 'feita' : '' }))), h('span', { class: 'visualmente-oculto' }, `. ${lib ? t('missoesDe', { a: f, b: n }) : t('travado', { n: String(m.numero - 1).padStart(2, '0') })}`))];
+      const corpo = [h('span', { class: 'movel', 'aria-hidden': 'true' }, maquina(m.numero, estado), lib ? cena(m.numero, f) : null),
+        h('span', { class: 'tr-nome' }, aqui ? h('span', { class: 'tr-aqui' }, comecou ? L('você está aqui', 'you are here') : L('comece aqui', 'start here')) : null, h('b', {}, `${nn}. ${nomeMundo(m.numero)}`, getLang() === 'pt' ? h('i', { lang: 'en' }, NOME_MUNDO[m.numero - 1][1]) : null), h('span', { class: 'tr-tema' }, tx(m.tema)),
+          lib ? [h('span', { class: 'tr-riscos', 'aria-hidden': 'true' }, m.missoes.map((_, i) => h('i', { class: i < f ? 'feita' : '' }))), h('span', { class: 'visualmente-oculto' }, `. ${t('missoesDe', { a: f, b: n })}`)] : h('span', { class: 'tr-pano' }, t('travado', { n: m.numero - 1 })))];
       return h('li', { class: `trecho-mapa ${lib ? estado : 'fechado'}`, 'data-mundo': m.numero }, lib ? h('a', { href: `#/mundo/${m.numero}` }, corpo) : h('div', { class: 'tr-in' }, corpo), aqui ? viajante() : null);
     })));
-  return h('section', { class: 'mapa', 'aria-labelledby': 'mapa-t' }, h('div', { class: 'mapa-tit' }, h('h2', { id: 'mapa-t' }, t('estante')), h('p', {}, t('estanteTx'))),
+  const barrado = porque; porque = ''; if (barrado) anunciar(barrado);
+  return h('section', { class: 'mapa', 'aria-labelledby': 'mapa-t' }, barrado ? h('p', { class: 'aviso-pano' }, barrado) : null, h('div', { class: 'mapa-tit' }, h('h2', { id: 'mapa-t' }, t('estante')), h('p', {}, t('estanteTx'))),
     h('ol', { class: 'atos' }, C.atos.map((_, i) => ato(i + 1))),
     h('a', { class: `volta-casa${tudo ? ' aberta' : ''}`, href: '#/projeto' }, h('b', {}, `${t('projeto')}: ${tx(C.projeto.titulo)}`), h('span', {}, E.estado().missoes[C.projeto.id]?.concluida ? t('concluida') : tudo ? t('comecarMissao') : L(`Abre com as ${C.ordem.length} missões prontas`, `Opens with all ${C.ordem.length} missions done`))));
 }
@@ -125,7 +127,7 @@ function placar() {
   barra.style.width = `${Math.max(3, frac * 100).toFixed(0)}%`;
   return h('section', { class: 'placar', 'aria-label': L('Seu placar', 'Your score') }, h('dl', {}, h('div', {}, h('dt', {}, t('nivel')), h('dd', {}, `${nv.n} · ${t(`nivelNome${nv.n}`)}`)), h('div', {}, h('dt', {}, 'XP'), h('dd', {}, String(st.xp || 0))), h('div', {}, h('dt', {}, t('sequencia')), h('dd', {}, String(E.sequencia())))),
     h('div', { class: 'regua', role: 'img', 'aria-label': nv.prox ? L(`Faltam ${nv.prox - (st.xp || 0)} XP para o próximo nível`, `${nv.prox - (st.xp || 0)} XP to the next level`) : L('Nível máximo', 'Top level') }, barra), h('p', { class: 'small falta-xp', 'aria-hidden': 'true' }, nv.prox ? L(`Faltam ${nv.prox - (st.xp || 0)} XP para o próximo nível`, `${nv.prox - (st.xp || 0)} XP to the next level`) : L('Nível máximo', 'Top level')),
-    h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, t('meta'), meta ? `: ${t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta })}` : ''), h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'meta-rot' }, [2, 3, 5].map(n => h('button', { type: 'button', 'aria-pressed': String(meta === n), onclick: () => { E.definirMeta(meta === n ? 0 : n); rota(); } }, L(`${n} dias`, `${n} days`))))));
+    h('div', { class: 'meta' }, h('span', { id: 'meta-rot' }, t('meta'), ': ', meta ? t('metaDias', { a: Math.min(E.diasNaSemana(), meta), b: meta }) : L('quantos dias você quer jogar?', 'how many days do you want to play?')), h('div', { class: 'seg', role: 'group', 'aria-labelledby': 'meta-rot' }, [2, 3, 5].map(n => h('button', { type: 'button', 'aria-pressed': String(meta === n), onclick: () => { E.definirMeta(meta === n ? 0 : n); rota(); } }, L(`${n} dias`, `${n} days`))))));
 }
 
 function prateleira() {
@@ -141,7 +143,7 @@ const CADERNO = { 8: '08-dqn-no-gymnasium', 9: '09-ppo-no-gymnasium' };
 // ---------- um mundo: o vidro da máquina e as três missões ----------
 function telaMundo(n) {
   const m = C.mundos[n - 1];
-  if (!m || !mundoLiberado(C, m)) { location.hash = '#/'; return; }
+  if (!m || !mundoLiberado(C, m)) { if (m) porque = L(`A máquina ${n} ainda está coberta. Termine o mundo ${n - 1} para tirar o pano.`, `Machine ${n} is still covered. Finish world ${n - 1} to take the cloth off.`); location.hash = '#/'; return; }
   limpar(raiz).append(h('div', { class: 'pagina larga' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
     h('article', { class: 'papel mundo' }, h('div', { class: 'mundo-topo' }, h('figure', { class: 'mundo-fig', 'aria-hidden': 'true' }, cena(m.numero, feitasNoMundo(m))),
       h('div', {}, h('p', { class: 'kicker' }, `${t('ato', { n: m.ato })} · ${tx(C.atos[m.ato - 1].nome)} · ${t('mundo', { n: String(m.numero).padStart(2, '0') })}`), h('h1', { tabindex: '-1' }, nomeMundo(m.numero), getLang() === 'pt' ? h('small', { lang: 'en' }, ` ${NOME_MUNDO[m.numero - 1][1]}`) : null), h('p', { class: 'mundo-tema' }, tx(m.tema)), rico(m.missao, 'p', { class: 'lead' }))),
@@ -157,7 +159,7 @@ function telaMundo(n) {
 function telaDiario() {
   const feita = id => E.estado().missoes[id]?.concluida, mundos = C.mundos.filter(m => m.missoes.some(feita));
   limpar(raiz).append(h('div', { class: 'pagina' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')), h('article', { class: 'papel' }, h('h1', { tabindex: '-1' }, t('diario')),
-    mundos.length ? mundos.map(m => h('section', { class: 'regra-mundo' }, h('h2', {}, cena(m.numero, 3, 'cena-mini'), `${String(m.numero).padStart(2, '0')} · ${nomeMundo(m.numero)}`), h('ul', {}, m.missoes.filter(feita).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra), h('details', {}, h('summary', {}, t('termos')), h('dl', {}, C.missoes[id].termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))))))))
+    mundos.length ? mundos.map(m => h('details', { class: 'regra-mundo', open: m === mundos[mundos.length - 1] }, h('summary', {}, cena(m.numero, 3, 'cena-mini'), h('h2', {}, `${String(m.numero).padStart(2, '0')} · ${nomeMundo(m.numero)}`)), h('ul', {}, m.missoes.filter(feita).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra), h('details', {}, h('summary', {}, t('termos')), h('dl', {}, C.missoes[id].termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))))))))
       : fala('rat', h('p', {}, L('O caderno ainda está em branco. Cada missão concluída deixa aqui uma regra.', 'The notebook is still blank. Each mission you complete leaves a rule here.')))), rodape()));
   raiz.querySelector('h1').focus();
 }
