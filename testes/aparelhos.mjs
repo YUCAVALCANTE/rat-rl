@@ -35,6 +35,14 @@ const local = async p => feitas(await p.evaluate(k => JSON.parse(localStorage.ge
 const sair = async p => { await p.locator('.conta-btn').first().click(); await p.locator('dialog.conta button', { hasText: /^Sair$/ }).click(); await p.waitForTimeout(1200); };
 
 const testes = {
+  // Apagar a conta leva junto o progresso de todos os jogos: duplo clique e tecla segurada perguntam, mas não confirmam.
+  async apagarContaDuploClique() {
+    const p = await abrir(await aparelho({}), true); let pedidos = 0; p.on('request', r => { if (r.url().includes('apagar_minha_conta')) pedidos++; });
+    await p.locator('.conta-btn').first().click(); const perigo = p.locator('dialog[open] .perigo').last();
+    await perigo.dblclick(); await p.waitForTimeout(700); ok(!pedidos && await perigo.isVisible(), 'apagar a conta: duplo clique só pergunta');
+    await p.keyboard.press('Escape'); await p.locator('.conta-btn').first().click(); await perigo.focus(); for (let i = 0; i < 15; i++) await p.keyboard.down('Enter'); await p.keyboard.up('Enter'); await p.waitForTimeout(700);
+    ok(!pedidos, 'apagar a conta: tecla segurada não confirma'); await perigo.click(); ok(await espera(() => pedidos === 1), 'apagar a conta: o segundo clique, separado, confirma');
+  },
   async abas() {
     const ctx = await aparelho(), velha = await abrir(ctx), nova = await abrir(ctx);
     await concluir(nova, UM); await concluir(nova, DOIS); await concluir(velha, TRES);
