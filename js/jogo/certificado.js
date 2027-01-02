@@ -1,0 +1,133 @@
+// Rat.rl: certificado do curso (todas as missões jogáveis), com código de validação e QR pela base comum do hub
+// (docs/certificados.md da Code Fauna: sigla RAT, emissão só para quem entrou e concluiu, conferida no banco).
+// Sem conta, o certificado aparece sem código, com o aviso de que só o emitido pela conta é validável.
+import { t, L, getLang } from './i18n.js';
+import { h, anunciar, limpar, rodape } from './ui.js';
+import * as E from './estado.js';
+import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCert } from './conta.js';
+import { calcularConquistas, selo } from './conquistas.js';
+
+// O curso fecha com todas as missões e, se o conteúdo tiver projeto final, com ele aprovado (missoes['projeto-final'])
+export const cursoCompleto = C => C.ordem.every(id => E.estado().missoes[id]?.concluida) && (!C.projeto || !!E.estado().missoes[C.projeto.id]?.concluida);
+const dataLonga = ms => new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms));
+
+const MOTIVOS = {
+  precisa_entrar: () => L('Entre com a sua conta Code Fauna para emitir o certificado com código de validação.', 'Sign in with your Code Fauna account to issue the certificate with a verification code.'),
+  curso_incompleto: e => { const n = Math.max(1, (e.minimo || 0) - (e.feitos || 0)); return L(`A conta ainda mostra ${n} ${n === 1 ? 'missão' : 'missões'} por concluir. Se você acabou de terminar, espere alguns segundos e tente de novo.`, `Your account still shows ${n} ${n === 1 ? 'mission' : 'missions'} left. If you just finished, wait a few seconds and try again.`); },
+  nome_invalido: () => L('O nome precisa ter de 2 a 80 caracteres.', 'The name must be 2 to 80 characters long.'),
+  rede: () => L('Não deu para emitir agora. Tente de novo em instantes.', 'Could not issue it right now. Try again in a moment.'),
+};
+
+export function telaCertificado(C, raiz) {
+  const st = E.estado();
+  const total = C.ordem.length;
+  const feitas = C.ordem.filter(id => st.missoes[id]?.concluida).length;
+  const voltar = h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante'));
+  const titulo = L('Certificado', 'Certificate');
+
+  const projetoFalta = C.projeto && !st.missoes[C.projeto.id]?.concluida;
+  const bloqueado = falta => h('section', { class: 'papel cert-falta' }, h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 }), h('p', { class: 'fim-xp' }, falta));
+  if (feitas === total && projetoFalta) {
+    limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
+      h('h1', { tabindex: '-1' }, titulo),
+      bloqueado(L('Falta o projeto final', 'Only the final project left')),
+      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, o Rat confere e assina.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Rat checks it and signs it.`)),
+      h('div', { class: 'acoes esq' }, h('a', { class: 'btn tinta', href: '#/projeto' }, L('Fazer o projeto final', 'Do the final project')))));
+    return;
+  }
+  if (feitas < total) {
+    limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
+      h('h1', { tabindex: '-1' }, titulo),
+      bloqueado(L(`falta${total - feitas > 1 ? 'm' : ''} ${total - feitas} ${total - feitas > 1 ? 'missões' : 'missão'}`, `${total - feitas} mission${total - feitas > 1 ? 's' : ''} left`)),
+      h('p', { class: 'lead' }, L(`Você concluiu ${feitas} de ${total} missões. O certificado sai quando as ${total} estiverem concluídas${C.projeto ? ' e o projeto final for aprovado' : ''}.`, `You have completed ${feitas} of ${total} missions. The certificate is available once all ${total} are complete${C.projeto ? ' and the final project is passed' : ''}.`)),
+      h('p', { class: 'small' }, L('Com a conta Code Fauna, ele vem com um código e um QR code que qualquer pessoa pode conferir.', 'With a Code Fauna account, it comes with a code and a QR code anyone can verify.')),
+      h('div', { class: 'acoes esq' }, h('a', { class: 'btn tinta', href: '#/' }, L('Seguir a jornada', 'Continue the journey')))));
+    return;
+  }
+
+  const quando = Math.max(...[...C.ordem, ...(C.projeto ? [C.projeto.id] : [])].map(id => st.missoes[id].concluidaEm || Date.now()));
+  const notaProjeto = C.projeto ? st.missoes[C.projeto.id]?.nota : null;
+  const nomeTxt = h('span', { class: 'cert-nome' });
+  const nomeAtual = () => (st.ajustes.nome?.trim() || nomeUsuario() || '').slice(0, 80);
+  const pintarNome = () => { nomeTxt.textContent = st.certificado?.nome || nomeAtual() || L('(seu nome)', '(your name)'); };
+  const campo = h('input', { id: 'cert-nome', type: 'text', maxlength: '80', autocomplete: 'name', value: nomeAtual() });
+  campo.addEventListener('input', () => { E.ajustar('nome', campo.value.slice(0, 80)); if (!st.certificado) pintarNome(); });
+  const validacao = h('div', { class: 'cert-validacao', hidden: true });
+  const status = h('div', { class: 'cert-status', 'aria-live': 'polite' });
+  const carga = h('p', { class: 'cert-carga', hidden: true });
+
+  function mostrarCodigo(cert) {
+    limpar(validacao);
+    const qr = h('div', { class: 'cert-qr' });
+    if (cert.qr) {
+      const doc = new DOMParser().parseFromString(cert.qr, 'image/svg+xml');
+      if (doc.documentElement?.nodeName === 'svg') qr.append(document.importNode(doc.documentElement, true));
+    }
+    const url = cert.url || `https://yucavalcante.com/code-fauna/validar/?c=${encodeURIComponent(cert.codigo)}`;
+    validacao.append(qr, h('div', {},
+      h('p', { class: 'cert-codigo-rot' }, L('Código de validação', 'Verification code')),
+      h('p', { class: 'cert-codigo' }, cert.codigo),
+      h('p', { class: 'cert-verifique' }, L('Confira a autenticidade em', 'Verify at'), ' ', h('a', { href: url }, 'yucavalcante.com/code-fauna/validar/'))));
+    validacao.hidden = false;
+    pintarNome();
+  }
+
+  const emitir = h('button', { class: 'btn tinta', type: 'button', onclick: async () => {
+    emitir.disabled = true;
+    limpar(status).append(h('p', {}, L('Emitindo…', 'Issuing…')));
+    try {
+      const cert = await emitirCertificado(campo.value.trim() || nomeAtual());
+      st.certificado = { codigo: cert.codigo, nome: cert.nome, url: cert.url, qr: cert.qr, em: cert.emitido_em };
+      E.salvar();
+      mostrarCodigo(st.certificado);
+      const ok = L('Certificado emitido.', 'Certificate issued.');
+      limpar(status).append(h('p', { class: 'ok' }, ok));
+      anunciar(`${ok} ${cert.codigo}`);
+    } catch (e) {
+      limpar(status).append(h('p', { class: 'erro' }, e.texto || (MOTIVOS[e.motivo] || MOTIVOS.rede)(e)),
+        e.motivo === 'precisa_entrar' ? h('button', { class: 'btn vazado mini', type: 'button', onclick: () => abrirConta() }, L('Entrar', 'Sign in')) : null);
+    } finally { emitir.disabled = false; }
+  } }, st.certificado?.codigo ? L('Emitir de novo (o código continua o mesmo)', 'Issue again (same code)') : L('Emitir com código', 'Issue with code'));
+
+  // o nome vem primeiro e sozinho: o que se digita aparece no papel na hora; a conta é um convite à parte, depois do certificado
+  const semNome = h('span', { class: 'cert-sem-nome', role: 'status' });
+  const blocoNome = h('section', { class: 'cartao cert-nome-bloco' },
+    h('p', { class: 'cert-campo' }, h('label', { for: 'cert-nome' }, L('Seu nome aparece assim', 'Your name appears like this')), campo,
+      h('small', {}, st.certificado?.nome ? L(`O certificado já foi emitido para ${st.certificado.nome}. Para corrigir o nome, escreva aqui e emita de novo, mais abaixo.`, `The certificate was already issued to ${st.certificado.nome}. To fix the name, type it here and issue it again, further down.`) : L('O certificado logo abaixo muda enquanto você digita.', 'The certificate below changes as you type.')), semNome),
+    h('div', { class: 'acoes esq' }, h('button', { class: 'btn tinta', type: 'button', onclick: () => { if (st.certificado?.nome || nomeAtual()) { semNome.textContent = ''; print(); return; } semNome.textContent = L('Escreva o seu nome antes de imprimir.', 'Type your name before printing.'); campo.focus(); } }, L('Imprimir ou salvar em PDF', 'Print or save as PDF'))));
+  const blocoEmitir = usuario()
+    ? h('section', { class: 'cartao cert-emitir' },
+        h('h2', {}, L('Certificado com código de validação', 'Certificate with verification code')),
+        h('p', {}, L(`O banco confere no progresso salvo na sua conta se as ${total} missões${C.projeto ? ' e o projeto final' : ''} foram concluídos e gera um código único, com QR code. Sai com o nome escrito acima; emitir de novo corrige o nome até 2 vezes, nos 7 dias depois da emissão, e mantém o código.`, `The database checks the progress saved in your account for all ${total} missions${C.projeto ? ' and the final project' : ''} and generates a unique code, with a QR code. It uses the name typed above; issuing again fixes the name up to 2 times, within 7 days of issue, and keeps the code.`)),
+        h('div', { class: 'acoes esq' }, emitir), status)
+    : h('section', { class: 'cartao cert-emitir cert-convite' },
+        h('h2', {}, L('Quer um código de validação?', 'Want a verification code?')),
+        h('p', {}, L('Entre na sua conta Code Fauna e o certificado ganha um código e um QR code que qualquer pessoa pode conferir. É opcional: sem conta, ele pode ser impresso do mesmo jeito, só não tem código.', 'Sign in to your Code Fauna account and the certificate gets a code and a QR code anyone can verify. It is optional: without an account it can be printed just the same, only without a code.')),
+        h('div', { class: 'acoes esq' }, h('button', { class: 'btn vazado', type: 'button', onclick: () => abrirConta() }, L('Entrar na conta Code Fauna', 'Sign in to Code Fauna'))));
+
+  const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
+  const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
+    h('p', { class: 'cert-marca' }, 'Code Fauna · Rat.rl'),
+    h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
+    h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Rat.rl · Aprendizado por reforço (reinforcement learning), com o projeto final “${C.projeto ? C.projeto.titulo.pt : ''}”${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
+        `completed all ${total} missions across the ${C.mundos.length} worlds of Rat.rl · Reinforcement learning, with the final project “${C.projeto ? C.projeto.titulo.en : ''}”${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
+    h('p', { class: 'cert-temas' }, L('Agente, ambiente e recompensa · multi-armed bandit, epsilon-greedy, UCB e Thompson Sampling · processo de decisão de Markov · equação de Bellman, iteração de valor e de política · Monte Carlo, TD e SARSA · Q-learning · DQN · REINFORCE, ator-crítico e PPO · Dyna-Q e MCTS · aprendizado offline · recompensa trapaceável e RLHF · avaliação em várias sementes', 'Agent, environment and reward · multi-armed bandit, epsilon-greedy, UCB and Thompson Sampling · Markov decision process · Bellman equation, value and policy iteration · Monte Carlo, TD and SARSA · Q-learning · DQN · REINFORCE, actor-critic and PPO · Dyna-Q and MCTS · offline learning · reward hacking and RLHF · evaluation over several seeds')),
+    carga, h('p', { class: 'cert-data' }, dataLonga(quando)), validacao,
+    h('div', { class: 'cert-pe' }, h('img', { src: 'img/retrato-rat-feliz.webp', alt: '', width: 200, height: 200 }), h('p', { class: 'cert-assina' }, h('b', {}, 'Rat'), h('small', {}, L('rato do fliperama Última Ficha', 'rat at the Last Coin arcade'))), h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 })));
+
+  pintarNome();
+  if (st.certificado?.codigo) mostrarCodigo(st.certificado);
+  // carga horária: a mesma tabela de todos os jogos, no ajudante do hub (só aparece se ele responder)
+  carregarAjudanteCert().then(CF => {
+    const hrs = CF?.cargaHoraria?.('rl');
+    if (hrs) { carga.textContent = L(`Carga horária: ${hrs} h`, `Workload: ${hrs} h`); carga.hidden = false; }
+  }).catch(() => {});
+
+  limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
+    h('h1', { tabindex: '-1' }, titulo),
+    blocoNome, certificado,
+    h('p', { class: 'cert-nota' }, L('Rat.rl é um jogo gratuito e de código aberto da Code Fauna. Este certificado registra a conclusão das atividades; não é um diploma nem acreditação profissional.', 'Rat.rl is a free, open-source Code Fauna game. This certificate records completion of the activities; it is not a diploma or professional accreditation.')),
+    blocoEmitir,
+    conquistas.length ? h('div', { class: 'cert-selos' }, h('p', { class: 'kicker' }, L('Selos ganhos', 'Badges earned')), conquistas.map(c => h('span', { class: 'cert-selo' }, selo(c, true), h('small', {}, L(c.nome.pt, c.nome.en))))) : null), rodape());
+}
