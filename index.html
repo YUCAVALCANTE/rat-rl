@@ -2,534 +2,60 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.goatcounter.com; connect-src 'self' https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Gerado por scripts/gerar.py a partir de conteudo/. Não edite à mão. -->
-<title>Curso de aprendizado por reforço grátis em jogo: Q-learning, SARSA, DQN e PPO · Rat.rl</title>
-<meta name="description" content="Ementa de um jogo grátis para aprender aprendizado por reforço (reinforcement learning) em Python: multi-armed bandit, equação de Bellman, SARSA, Q-learning, DQN, PPO, MCTS e RLHF. Em desenho, em português e inglês.">
-<meta name="theme-color" content="#f6ecd6">
-<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Curso de aprendizado por reforço grátis · Rat.rl</title>
+<meta name="description" content="Aprenda reinforcement learning com Python: bandits, Q-learning, SARSA, DQN, PPO e RLHF. Jogo gratuito, em português e inglês.">
+<meta name="theme-color" content="#4a0f1d">
 <link rel="canonical" href="https://yucavalcante.com/rat-rl/">
 <link rel="alternate" hreflang="pt-BR" href="https://yucavalcante.com/rat-rl/">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Code Fauna">
-<meta property="og:title" content="Curso de aprendizado por reforço grátis em jogo: Q-learning, SARSA, DQN e PPO · Rat.rl">
-<meta property="og:description" content="Ementa de um jogo grátis para aprender aprendizado por reforço (reinforcement learning) em Python: multi-armed bandit, equação de Bellman, SARSA, Q-learning, DQN, PPO, MCTS e RLHF. Em desenho, em português e inglês.">
+<meta property="og:title" content="Curso de aprendizado por reforço grátis · Rat.rl">
+<meta property="og:description" content="Aprenda reinforcement learning com Python: bandits, Q-learning, SARSA, DQN, PPO e RLHF. Jogo gratuito, em português e inglês.">
 <meta property="og:url" content="https://yucavalcante.com/rat-rl/">
-<meta property="og:image" content="https://yucavalcante.com/rat-rl/img/capa.png">
+<meta property="og:image" content="https://yucavalcante.com/rat-rl/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/tema.css?v=1">
-<script type="application/ld+json">
-{
- "@context": "https://schema.org",
- "@type": "Course",
- "name": "Curso de aprendizado por reforço grátis em jogo: Q-learning, SARSA, DQN e PPO · Rat.rl",
- "description": "Ementa de um jogo grátis para aprender aprendizado por reforço (reinforcement learning) em Python: multi-armed bandit, equação de Bellman, SARSA, Q-learning, DQN, PPO, MCTS e RLHF. Em desenho, em português e inglês.",
- "url": "https://yucavalcante.com/rat-rl/",
- "inLanguage": [
-  "pt-BR",
-  "en"
- ],
- "isAccessibleForFree": true,
- "educationalLevel": "Intermediário",
- "teaches": [
-  "aprendizado por reforço",
-  "reinforcement learning",
-  "multi-armed bandit",
-  "epsilon-greedy",
-  "UCB",
-  "Thompson Sampling",
-  "processo de decisão de Markov",
-  "equação de Bellman",
-  "SARSA",
-  "Q-learning",
-  "Deep Q-Network (DQN)",
-  "REINFORCE",
-  "ator-crítico",
-  "PPO",
-  "MCTS",
-  "RLHF",
-  "Gymnasium",
-  "Stable-Baselines3"
- ],
- "image": "https://yucavalcante.com/rat-rl/img/capa.png",
- "provider": {
-  "@type": "Organization",
-  "name": "Code Fauna",
-  "url": "https://yucavalcante.com/code-fauna/"
- },
- "author": {
-  "@type": "Person",
-  "name": "Yury Cavalcante",
-  "url": "https://yucavalcante.com/"
- },
- "offers": {
-  "@type": "Offer",
-  "price": 0,
-  "priceCurrency": "BRL",
-  "category": "Free"
- },
- "syllabusSections": [
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 1: Primeira ficha",
-   "description": "Agente, ambiente, estado, ação, recompensa e episódio; diferença para os outros aprendizados"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 2: Duas máquinas",
-   "description": "Multi-armed bandit, média, epsilon-greedy e arrependimento"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 3: Boa dúvida",
-   "description": "UCB, Thompson Sampling, contexto e mudança com o tempo"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 4: Mapa da mesa",
-   "description": "Processo de decisão de Markov (MDP), política, retorno, desconto e o que falta no estado"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 5: Olhar adiante",
-   "description": "Valor, equação de Bellman, iteração de valor e de política"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 6: Fim de jogo",
-   "description": "Monte Carlo, diferença temporal (TD) e SARSA"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 7: Atalho",
-   "description": "Q-learning, aprender com o que não se fez, comparação com SARSA e passeio no penhasco"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 8: Mesa grande",
-   "description": "Aproximação, Deep Q-Network (DQN), memória de repetição, rede-alvo e instabilidade"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 9: Estilo",
-   "description": "Gradiente de política, REINFORCE, ator-crítico e PPO"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 10: Faz de conta",
-   "description": "Modelo do mundo, planejamento, busca em árvore Monte Carlo (MCTS), jogar contra si mesmo e dados antigos"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 11: Placar torto",
-   "description": "Recompensa trapaceável, segurança, simulação e realidade, preferências humanas e RLHF"
-  },
-  {
-   "@type": "Syllabus",
-   "name": "Mundo 12: Mesa de honra",
-   "description": "Projeto final: um ambiente, um agente e um relatório honesto"
-  }
- ]
-}
-</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Rat.rl · Curso de aprendizado por reforço", "url": "https://yucavalcante.com/rat-rl/", "image": "https://yucavalcante.com/rat-rl/img/og.jpg", "description": "Aprendizado por reforço (reinforcement learning) com Python: bandits, MDP, equação de Bellman, Monte Carlo, SARSA, Q-learning, DQN, PPO, Dyna, MCTS, reward hacking e RLHF, com várias sementes e comparação com regras simples.", "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": true, "educationalLevel": "Intermediário", "coursePrerequisites": "Python básico (variáveis, listas, laços e funções) e noção de média e probabilidade.", "teaches": ["aprendizado por reforço", "multi-armed bandits", "UCB", "Thompson Sampling", "processo de decisão de Markov (MDP)", "equação de Bellman", "iteração de valor", "Monte Carlo", "SARSA", "Q-learning", "DQN", "REINFORCE", "ator-crítico", "PPO", "Dyna-Q", "MCTS", "aprendizado por reforço offline", "reward hacking", "RLHF", "Gymnasium"], "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"}, "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": "PT16H"}, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"}, "syllabusSections": [{"@type": "Syllabus", "name": "Mundo 1 · Primeira ficha", "description": "Agente, ambiente, estado, ação, recompensa e episódio"}, {"@type": "Syllabus", "name": "Mundo 2 · Duas máquinas", "description": "Multi-armed bandit, epsilon-greedy e arrependimento"}, {"@type": "Syllabus", "name": "Mundo 3 · Boa dúvida", "description": "UCB, Thompson Sampling, contexto e mudança com o tempo"}, {"@type": "Syllabus", "name": "Mundo 4 · Mapa da mesa", "description": "Processo de decisão de Markov (MDP), política e desconto"}, {"@type": "Syllabus", "name": "Mundo 5 · Olhar adiante", "description": "Equação de Bellman, iteração de valor e de política"}, {"@type": "Syllabus", "name": "Mundo 6 · Fim de jogo", "description": "Monte Carlo, diferença temporal (TD) e SARSA"}, {"@type": "Syllabus", "name": "Mundo 7 · Atalho", "description": "Q-learning e a comparação com SARSA no penhasco"}, {"@type": "Syllabus", "name": "Mundo 8 · Mesa grande", "description": "Aproximação de valores e Deep Q-Network (DQN)"}, {"@type": "Syllabus", "name": "Mundo 9 · Estilo", "description": "REINFORCE, ator-crítico e PPO"}, {"@type": "Syllabus", "name": "Mundo 10 · Faz de conta", "description": "Dyna-Q, MCTS, self-play e dados gravados"}, {"@type": "Syllabus", "name": "Mundo 11 · Placar torto", "description": "Recompensa trapaceável, simulação e realidade, RLHF"}, {"@type": "Syllabus", "name": "Mundo 12 · Mesa de honra", "description": "Avaliar com sementes, comparar e entregar"}]}</script>
+<link rel="preload" href="fontes/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fontes/rubik-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css?v=1">
+<link rel="stylesheet" href="css/jogo.css?v=1">
+<link rel="preload" href="img/logo.webp" as="image"><link rel="preload" href="img/palco.webp" as="image"><link rel="preload" href="img/rat.webp" as="image"><link rel="modulepreload" href="js/jogo/app.js">
+<script src="/code-fauna/js/medicao.js" defer></script>
 </head>
-<body data-titulo-pt="Curso de aprendizado por reforço grátis em jogo: Q-learning, SARSA, DQN e PPO · Rat.rl" data-titulo-en="Free reinforcement learning course as a game: Q-learning, SARSA, DQN and PPO · Rat.rl" class="lado-esquerda">
-<a class="skip" href="#principal"><span data-pt="Pular para o conteúdo" data-en="Skip to content">Pular para o conteúdo</span></a>
-
-<header class="topo">
-  <div class="topo-in">
-    <a class="voltar-cf" href="/code-fauna/" aria-label="Voltar para a Code Fauna" data-aria-pt="Voltar para a Code Fauna" data-aria-en="Back to Code Fauna"><span aria-hidden="true">&lt;</span><span class="voltar-tx" aria-hidden="true"> Code Fauna</span></a>
-    <a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="32" height="32"><span>Rat<b>.rl</b></span></a>
-    <nav aria-label="Seções" data-aria-pt="Seções" data-aria-en="Sections"><a href="#jornada"><span data-pt="Jornada" data-en="Journey">Jornada</span></a><a href="#missao"><span data-pt="Missão" data-en="Mission">Missão</span></a><a href="#personagens"><span data-pt="Personagens" data-en="Characters">Personagens</span></a><a href="#projeto"><span data-pt="Projeto" data-en="Project">Projeto</span></a></nav>
-    <div class="ajustes">
-      <button type="button" class="ajuste" data-ajuste="movimento" aria-pressed="false" aria-label="Pausar animações" data-aria-pt="Pausar animações" data-aria-en="Pause animations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
-      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-set-lang="pt" aria-pressed="true">PT</button><button type="button" data-set-lang="en" aria-pressed="false">EN</button></div>
-    </div>
+<body>
+<a class="pular" href="#app">Pular para o conteúdo / Skip to content</a>
+<header id="topo" class="topo"></header>
+<main id="app" tabindex="-1">
+  <div class="carregando">
+    <h1>Rat.rl: curso gratuito de aprendizado por reforço</h1>
+    <p>Aprendizado por reforço (reinforcement learning) é ensinar por tentativa e erro: o agente age, recebe pontos e descobre o que vale a pena. Num fliperama de doze mesas, você treina o Rat com Q-learning, SARSA, DQN e PPO, programa em Python de verdade e vê o que acontece quando o placar premia a coisa errada. São 12 mundos, 36 missões, um projeto final e certificado gratuito, em português e inglês, sem instalar nada.</p>
+    <p>Acendendo as luzes…</p>
+    <ol>
+      <li><a href="aulas/01/">Primeira ficha: Agente, ambiente, estado, ação, recompensa e episódio</a> A máquina que não explica nada; Uma mesa em cinco palavras; Quando a partida acaba</li>
+      <li><a href="aulas/02/">Duas máquinas: Multi-armed bandit, epsilon-greedy e arrependimento</a> O rato que não trocava de máquina; O preço de descobrir; Quanto arriscar</li>
+      <li><a href="aulas/03/">Boa dúvida: UCB, Thompson Sampling, contexto e mudança com o tempo</a> Otimista, mas com conta; Uma partida boa não prova nada; A máquina que cansou</li>
+      <li><a href="aulas/04/">Mapa da mesa: Processo de decisão de Markov (MDP), política e desconto</a> Mesma casa, jogada diferente; Uma seta em cada casa; O Zip quer agora</li>
+      <li><a href="aulas/05/">Olhar adiante: Equação de Bellman, iteração de valor e de política</a> Quanto vale esta casa; A notícia anda uma casa por vez; A mesa que escorrega</li>
+      <li><a href="aulas/06/">Fim de jogo: Monte Carlo, diferença temporal (TD) e SARSA</a> Jogar sem ler a regra; Corrigir no meio do caminho; Cinco letras: SARSA</li>
+      <li><a href="aulas/07/">Atalho: Q-learning e a comparação com SARSA no penhasco</a> Aprender com o que não fez; O passeio no penhasco; O laço inteiro</li>
+      <li><a href="aulas/08/">Mesa grande: Aproximação de valores e Deep Q-Network (DQN)</a> A tabela que não cabe no salão; Duas peças que seguram a DQN; A regra de uma linha da Dona Mola</li>
+      <li><a href="aulas/09/">Estilo: REINFORCE, ator-crítico e PPO</a> Puxar a mola até o ponto; Melhor do que o esperado?; Mudar de estilo sem perder a mão</li>
+      <li><a href="aulas/10/">Faz de conta: Dyna-Q, MCTS, self-play e dados gravados</a> O mapa que o rato guardou; E se eu jogasse aqui?; Aprender com o filme, sem tocar na bola</li>
+      <li><a href="aulas/11/">Placar torto: Recompensa trapaceável, simulação e realidade, RLHF</a> O Rat trapaceou, e com razão; Dar uma pista sem dar o furo; Quando a nota vem de gente</li>
+      <li><a href="aulas/12/">Mesa de honra: Avaliar com sementes, comparar e entregar</a> Precisa mesmo de um agente?; Um relatório que se sustenta; Depois que a mesa abre</li>
+    </ol>
+    <p><a href="ementa/">Ver a ementa completa</a></p>
   </div>
-</header>
-
-<main id="principal">
-  <section class="cena" id="inicio" aria-labelledby="titulo">
-    <div class="cena-arte com-recorte" style="--cel-ar:690/776;--cel-l:208.70%;--cel-x:-107.25%;--cel-y:-10.82%"><svg viewBox="0 0 1440 860" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="cena-t" ><title id="cena-t">Mesa de pinball vista de cima: o rato Rat, em pé, abraça a bola de aço, com uma mola velha como cinto, entre bumpers acesos, um trilho cromado e dois flippers</title><image href="img/arte/cena.webp" width="1440" height="860" preserveAspectRatio="none"/></svg></div>
-    <div class="wrap cena-in">
-      <div class="hero-txt">
-        <p class="kicker"><a href="/code-fauna/">Code Fauna</a> / <span data-pt="Aprendizado por reforço" data-en="Reinforcement learning">Aprendizado por reforço</span></p>
-        <h1 id="titulo" style="--letras:6">Rat<span>.rl</span></h1>
-        <p class="slogan" data-pt="Tente. Erre. Tente melhor." data-en="Try. Fail. Try better.">Tente. Erre. Tente melhor.</p>
-        <p class="lead" data-pt="No fliperama Última Ficha, ninguém dá instruções. Com o rato Rat, você aprende por tentativa e recompensa: do multi-armed bandit ao Q-learning, DQN e PPO." data-en="At the Last Coin arcade, nobody gives instructions. With Rat, you learn by trial and reward: from the multi-armed bandit to Q-learning, DQN and PPO.">No fliperama Última Ficha, ninguém dá instruções. Com o rato Rat, você aprende por tentativa e recompensa: do multi-armed bandit ao Q-learning, DQN e PPO.</p>
-        <div class="hero-acoes">
-          <a class="btn primario" href="#jornada"><span data-pt="Ver a ementa" data-en="See the syllabus">Ver a ementa</span></a>
-          <a class="btn contorno" href="/coral-py/"><span data-pt="Enquanto isso, jogue o Coral.py" data-en="Meanwhile, play Coral.py">Enquanto isso, jogue o Coral.py</span></a>
-          <span class="status"><i aria-hidden="true"></i><span data-pt="Em desenho · jogo ainda não disponível" data-en="In design · game not available yet">Em desenho · jogo ainda não disponível</span></span>
-        </div>
-        <ul class="stats"><li><b>12</b><span data-pt="mundos" data-en="worlds">mundos</span></li><li><b>4</b><span data-pt="atos" data-en="acts">atos</span></li><li><b>PT/EN</b><span data-pt="bilíngue" data-en="bilingual">bilíngue</span></li><li><b>0</b><span data-pt="custo" data-en="cost">custo</span></li></ul>
-      </div>
-      
-    </div>
-  </section>
-
-  <section id="sobre" class="faixa f1">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V56 L240 34 L480 56 L720 34 L960 56 L1200 34 L1440 56 V80Z"/></svg>
-    <div class="wrap sobre">
-      <div class="revela"><p class="rotulo" data-pt="Sobre o curso" data-en="About the course">Sobre o curso</p><p class="sobre-txt" data-pt="Rat.rl é um jogo para aprender aprendizado por reforço (reinforcement learning) em Python: epsilon-greedy, UCB, SARSA, Q-learning, DQN, PPO e RLHF. É a parte da inteligência artificial em que um agente tenta, vê o resultado e melhora." data-en="Rat.rl is a game to learn reinforcement learning in Python: epsilon-greedy, UCB, SARSA, Q-learning, DQN, PPO and RLHF. It is the part of artificial intelligence where an agent tries, sees the result and improves.">Rat.rl é um jogo para aprender aprendizado por reforço (reinforcement learning) em Python: epsilon-greedy, UCB, SARSA, Q-learning, DQN, PPO e RLHF. É a parte da inteligência artificial em que um agente tenta, vê o resultado e melhora.</p></div>
-      <dl class="revela">
-        <div><dt data-pt="Para quem é" data-en="Who it is for">Para quem é</dt><dd data-pt="Quem já fez um curso de IA e parou na palavra “reforço”, estudantes de computação, robótica e jogos, e curiosos sobre como máquinas aprenderam xadrez e Go. Pede Python básico e probabilidade simples." data-en="Anyone who took an AI course and stopped at the word “reinforcement”, students of computing, robotics and games, and people curious about how machines learned chess and Go. It asks for basic Python and simple probability.">Quem já fez um curso de IA e parou na palavra “reforço”, estudantes de computação, robótica e jogos, e curiosos sobre como máquinas aprenderam xadrez e Go. Pede Python básico e probabilidade simples.</dd></div>
-        <div><dt data-pt="Lugar na coleção" data-en="Place in the collection">Lugar na coleção</dt><dd data-pt="Trilha sugerida: Inteligência artificial. Combina com Raccoon.ml, que aprende com respostas prontas, e com Axolotl.dl, que explica as redes neurais por dentro." data-en="Suggested track: Artificial intelligence. It pairs with Raccoon.ml, which learns from known answers, and with Axolotl.dl, which explains neural networks from the inside.">Trilha sugerida: Inteligência artificial. Combina com Raccoon.ml, que aprende com respostas prontas, e com Axolotl.dl, que explica as redes neurais por dentro.</dd></div>
-        <div><dt data-pt="Situação" data-en="Status">Situação</dt><dd data-pt="Próxima leva da Code Fauna, ainda sem número" data-en="Next batch of Code Fauna, no number yet">Próxima leva da Code Fauna, ainda sem número</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section id="jornada" class="faixa f0">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V56 L240 34 L480 56 L720 34 L960 56 L1200 34 L1440 56 V80Z"/></svg>
-    <div class="wrap">
-      <h2><small><span data-pt="A jornada · ementa" data-en="The journey · syllabus">A jornada · ementa</span></small><span data-pt="O salão, em doze mesas" data-en="The arcade, in twelve tables">O salão, em doze mesas</span></h2>
-      <p class="intro" data-pt="Cada mesa traz uma dificuldade nova: escolher, pensar à frente, aprender com redes e, no fim, cuidar do que foi premiado. Todas as jogadas ficam guardadas, até os fracassos." data-en="Each table brings a new difficulty: choosing, thinking ahead, learning with networks and, at the end, taking care of what was rewarded. Every play is kept on record, failures included.">Cada mesa traz uma dificuldade nova: escolher, pensar à frente, aprender com redes e, no fim, cuidar do que foi premiado. Todas as jogadas ficam guardadas, até os fracassos.</p>
-      <p class="intro dica" data-pt="São 12 mundos em 4 atos. Toque numa mesa para ver a missão e o que você sai sabendo." data-en="12 worlds in 4 acts. Tap a table to see its mission and what you’ll be able to do.">São 12 mundos em 4 atos. Toque numa mesa para ver a missão e o que você sai sabendo.</p>
-
-      <div class="mapa com-lugares placa-embaixo mapa-celular" data-mapa>
-        <div class="mapa-palco" style="--ar:1112/1132;--ar-cel:390/1630">
-          <div class="mapa-arte" aria-hidden="true"><svg viewBox="0 0 1112 1132" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/mapa.webp" width="1112" height="1132" preserveAspectRatio="none"/></svg></div>
-          <div class="mapa-arte mapa-arte-cel" aria-hidden="true"><svg viewBox="0 0 390 1630" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/mapa-celular.webp" width="390" height="1630" preserveAspectRatio="none"/></svg></div>
-          <svg class="trilha" viewBox="0 0 1112 1132" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path class="t-base" d="M0 0"/><path class="t-luz" d="M0 0" pathLength="1"/></svg>
-          <ul class="atos-rot" aria-hidden="true"><li class="ato-rot" style="--x:18.88%;--y:5.12%;--cx:50.00%;--cy:3.19%"><b><span data-pt="Ato 1" data-en="Act 1">Ato 1</span></b><span class="ato-nome" data-pt="Ficha" data-en="Coin">Ficha</span></li><li class="ato-rot" style="--x:85.61%;--y:28.98%;--cx:50.00%;--cy:30.80%"><b><span data-pt="Ato 2" data-en="Act 2">Ato 2</span></b><span class="ato-nome" data-pt="Mesa" data-en="Table">Mesa</span></li><li class="ato-rot" style="--x:18.88%;--y:52.83%;--cx:50.00%;--cy:58.40%"><b><span data-pt="Ato 3" data-en="Act 3">Ato 3</span></b><span class="ato-nome" data-pt="Rampa" data-en="Ramp">Rampa</span></li><li class="ato-rot" style="--x:70.32%;--y:76.68%;--cx:50.00%;--cy:86.01%"><b><span data-pt="Ato 4" data-en="Act 4">Ato 4</span></b><span class="ato-nome" data-pt="Placar" data-en="Score">Placar</span></li></ul>
-          <ol class="nos" aria-label="Mundos" data-aria-pt="Mundos" data-aria-en="Worlds">
-          <li class="no-li" data-ato="1" style="--x:18.88%;--y:16.43%;--i:0;--cx:27.18%;--cy:9.45%">
-            <p class="no-ato"><span data-pt="Ato 1 · Ficha" data-en="Act 1 · Coin">Ato 1 · Ficha</span></p>
-            <button type="button" class="no" data-mundo="1" aria-controls="placa" aria-pressed="true">
-              <span class="no-n" aria-hidden="true">01</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-01.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 1: " data-en="World 1: ">Mundo 1: </span></span><span data-pt="Primeira ficha" data-en="First Coin">Primeira ficha</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="1" style="--x:50.00%;--y:16.43%;--i:1;--cx:72.82%;--cy:9.45%">
-            
-            <button type="button" class="no" data-mundo="2" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">02</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-02.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 2: " data-en="World 2: ">Mundo 2: </span></span><span data-pt="Duas máquinas" data-en="Two Machines">Duas máquinas</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="1" style="--x:81.12%;--y:16.43%;--i:2;--cx:50.00%;--cy:19.88%">
-            
-            <button type="button" class="no" data-mundo="3" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">03</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-03.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 3: " data-en="World 3: ">Mundo 3: </span></span><span data-pt="Boa dúvida" data-en="Smart Doubt">Boa dúvida</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="2" style="--x:85.61%;--y:40.28%;--i:3;--cx:27.18%;--cy:37.06%">
-            <p class="no-ato"><span data-pt="Ato 2 · Mesa" data-en="Act 2 · Table">Ato 2 · Mesa</span></p>
-            <button type="button" class="no" data-mundo="4" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">04</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-04.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 4: " data-en="World 4: ">Mundo 4: </span></span><span data-pt="Mapa da mesa" data-en="Table Map">Mapa da mesa</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="2" style="--x:61.87%;--y:40.28%;--i:4;--cx:72.82%;--cy:37.06%">
-            
-            <button type="button" class="no" data-mundo="5" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">05</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-05.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 5: " data-en="World 5: ">Mundo 5: </span></span><span data-pt="Olhar adiante" data-en="Looking Ahead">Olhar adiante</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="2" style="--x:38.13%;--y:40.28%;--i:5;--cx:72.82%;--cy:47.48%">
-            
-            <button type="button" class="no" data-mundo="6" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">06</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-06.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 6: " data-en="World 6: ">Mundo 6: </span></span><span data-pt="Fim de jogo" data-en="After the Game">Fim de jogo</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="2" style="--x:14.39%;--y:40.28%;--i:6;--cx:27.18%;--cy:47.48%">
-            
-            <button type="button" class="no" data-mundo="7" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">07</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-07.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 7: " data-en="World 7: ">Mundo 7: </span></span><span data-pt="Atalho" data-en="Shortcut">Atalho</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="3" style="--x:18.88%;--y:64.13%;--i:7;--cx:27.18%;--cy:64.66%">
-            <p class="no-ato"><span data-pt="Ato 3 · Rampa" data-en="Act 3 · Ramp">Ato 3 · Rampa</span></p>
-            <button type="button" class="no" data-mundo="8" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">08</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-08.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 8: " data-en="World 8: ">Mundo 8: </span></span><span data-pt="Mesa grande" data-en="Big Table">Mesa grande</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="3" style="--x:50.00%;--y:64.13%;--i:8;--cx:72.82%;--cy:64.66%">
-            
-            <button type="button" class="no" data-mundo="9" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">09</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-09.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 9: " data-en="World 9: ">Mundo 9: </span></span><span data-pt="Estilo" data-en="Style">Estilo</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="3" style="--x:81.12%;--y:64.13%;--i:9;--cx:50.00%;--cy:75.09%">
-            
-            <button type="button" class="no" data-mundo="10" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">10</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-10.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 10: " data-en="World 10: ">Mundo 10: </span></span><span data-pt="Faz de conta" data-en="Imagined Games">Faz de conta</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="4" style="--x:70.32%;--y:87.99%;--i:10;--cx:27.18%;--cy:92.27%">
-            <p class="no-ato"><span data-pt="Ato 4 · Placar" data-en="Act 4 · Score">Ato 4 · Placar</span></p>
-            <button type="button" class="no" data-mundo="11" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">11</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-11.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 11: " data-en="World 11: ">Mundo 11: </span></span><span data-pt="Placar torto" data-en="Crooked Score">Placar torto</span></span>
-            </button>
-          </li>
-          <li class="no-li" data-ato="4" style="--x:29.68%;--y:87.99%;--i:11;--cx:72.82%;--cy:92.27%">
-            
-            <button type="button" class="no" data-mundo="12" aria-controls="placa" aria-pressed="false">
-              <span class="no-n" aria-hidden="true">12</span><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" class="lugar"><image href="img/arte/lugar-12.webp" width="120" height="120"/></svg>
-              <span class="no-nome"><span class="sr"><span data-pt="Mundo 12: " data-en="World 12: ">Mundo 12: </span></span><span data-pt="Mesa de honra" data-en="High Table">Mesa de honra</span></span>
-            </button>
-          </li>
-          </ol>
-        </div>
-        <div class="placa" id="placa" aria-live="polite">
-          <div class="placa-guia" aria-hidden="true"><div class="guia"><svg viewBox="0 0 400 484" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="400" height="484" preserveAspectRatio="none"/></svg></div><p class="balao"><span data-balao>01</span> / 12</p></div>
-          
-          <article class="m-det" id="mundo-01" data-mundo="1" aria-labelledby="mt-1">
-            <p class="m-ato"><span data-pt="Ato 1 · Ficha" data-en="Act 1 · Coin">Ato 1 · Ficha</span></p>
-            <h3 id="mt-1"><span class="m-num"><span data-pt="Mundo 01" data-en="World 01">Mundo 01</span></span> <span data-pt="Primeira ficha" data-en="First Coin">Primeira ficha</span></h3>
-            <p class="m-comp" data-pt="Agente, ambiente, estado, ação, recompensa e episódio; diferença para os outros aprendizados" data-en="Agent, environment, state, action, reward and episode; how it differs from other kinds of learning">Agente, ambiente, estado, ação, recompensa e episódio; diferença para os outros aprendizados</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Descrever uma mesa em cinco palavras certas." data-en="Describe a table in five right words.">Descrever uma mesa em cinco palavras certas.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Achar esses elementos em uma situação fora do fliperama." data-en="Spot these elements in a situation outside the arcade.">Achar esses elementos em uma situação fora do fliperama.</span></p>
-          </article>
-          <article class="m-det" id="mundo-02" data-mundo="2" aria-labelledby="mt-2">
-            <p class="m-ato"><span data-pt="Ato 1 · Ficha" data-en="Act 1 · Coin">Ato 1 · Ficha</span></p>
-            <h3 id="mt-2"><span class="m-num"><span data-pt="Mundo 02" data-en="World 02">Mundo 02</span></span> <span data-pt="Duas máquinas" data-en="Two Machines">Duas máquinas</span></h3>
-            <p class="m-comp" data-pt="Multi-armed bandit, média, epsilon-greedy e arrependimento" data-en="Multi-armed bandit, averages, epsilon-greedy and regret">Multi-armed bandit, média, epsilon-greedy e arrependimento</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Descobrir a melhor máquina sem gastar todas as jogadas." data-en="Find the best machine without spending every play.">Descobrir a melhor máquina sem gastar todas as jogadas.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Justificar com medida quanto vale explorar." data-en="Justify with a measure how much exploring is worth.">Justificar com medida quanto vale explorar.</span></p>
-          </article>
-          <article class="m-det" id="mundo-03" data-mundo="3" aria-labelledby="mt-3">
-            <p class="m-ato"><span data-pt="Ato 1 · Ficha" data-en="Act 1 · Coin">Ato 1 · Ficha</span></p>
-            <h3 id="mt-3"><span class="m-num"><span data-pt="Mundo 03" data-en="World 03">Mundo 03</span></span> <span data-pt="Boa dúvida" data-en="Smart Doubt">Boa dúvida</span></h3>
-            <p class="m-comp" data-pt="UCB, Thompson Sampling, contexto e mudança com o tempo" data-en="UCB, Thompson Sampling, context and change over time">UCB, Thompson Sampling, contexto e mudança com o tempo</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Explorar onde há mais dúvida." data-en="Explore where there is most doubt.">Explorar onde há mais dúvida.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Comparar estratégias em várias sementes." data-en="Compare strategies over several seeds.">Comparar estratégias em várias sementes.</span></p>
-          </article>
-          <article class="m-det" id="mundo-04" data-mundo="4" aria-labelledby="mt-4">
-            <p class="m-ato"><span data-pt="Ato 2 · Mesa" data-en="Act 2 · Table">Ato 2 · Mesa</span></p>
-            <h3 id="mt-4"><span class="m-num"><span data-pt="Mundo 04" data-en="World 04">Mundo 04</span></span> <span data-pt="Mapa da mesa" data-en="Table Map">Mapa da mesa</span></h3>
-            <p class="m-comp" data-pt="Processo de decisão de Markov (MDP), política, retorno, desconto e o que falta no estado" data-en="Markov decision process (MDP), policy, return, discount and what is missing from the state">Processo de decisão de Markov (MDP), política, retorno, desconto e o que falta no estado</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Explicar por que a mesma posição pede jogadas diferentes." data-en="Explain why the same position calls for different plays.">Explicar por que a mesma posição pede jogadas diferentes.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Escrever um estado completo o bastante para decidir." data-en="Write a state complete enough to decide.">Escrever um estado completo o bastante para decidir.</span></p>
-          </article>
-          <article class="m-det" id="mundo-05" data-mundo="5" aria-labelledby="mt-5">
-            <p class="m-ato"><span data-pt="Ato 2 · Mesa" data-en="Act 2 · Table">Ato 2 · Mesa</span></p>
-            <h3 id="mt-5"><span class="m-num"><span data-pt="Mundo 05" data-en="World 05">Mundo 05</span></span> <span data-pt="Olhar adiante" data-en="Looking Ahead">Olhar adiante</span></h3>
-            <p class="m-comp" data-pt="Valor, equação de Bellman, iteração de valor e de política" data-en="Value, Bellman equation, value iteration and policy iteration">Valor, equação de Bellman, iteração de valor e de política</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Calcular a mesa pequena inteira." data-en="Work out the whole small table.">Calcular a mesa pequena inteira.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Fazer uma atualização à mão e conferir no código." data-en="Do one update by hand and check it in code.">Fazer uma atualização à mão e conferir no código.</span></p>
-          </article>
-          <article class="m-det" id="mundo-06" data-mundo="6" aria-labelledby="mt-6">
-            <p class="m-ato"><span data-pt="Ato 2 · Mesa" data-en="Act 2 · Table">Ato 2 · Mesa</span></p>
-            <h3 id="mt-6"><span class="m-num"><span data-pt="Mundo 06" data-en="World 06">Mundo 06</span></span> <span data-pt="Fim de jogo" data-en="After the Game">Fim de jogo</span></h3>
-            <p class="m-comp" data-pt="Monte Carlo, diferença temporal (TD) e SARSA" data-en="Monte Carlo, temporal difference (TD) and SARSA">Monte Carlo, diferença temporal (TD) e SARSA</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Aprender com partidas sem conhecer as regras." data-en="Learn from games without knowing the rules.">Aprender com partidas sem conhecer as regras.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Separar esperar o fim de corrigir no caminho." data-en="Tell waiting for the end from correcting along the way.">Separar esperar o fim de corrigir no caminho.</span></p>
-          </article>
-          <article class="m-det" id="mundo-07" data-mundo="7" aria-labelledby="mt-7">
-            <p class="m-ato"><span data-pt="Ato 2 · Mesa" data-en="Act 2 · Table">Ato 2 · Mesa</span></p>
-            <h3 id="mt-7"><span class="m-num"><span data-pt="Mundo 07" data-en="World 07">Mundo 07</span></span> <span data-pt="Atalho" data-en="Shortcut">Atalho</span></h3>
-            <p class="m-comp" data-pt="Q-learning, aprender com o que não se fez, comparação com SARSA e passeio no penhasco" data-en="Q-learning, learning from what you did not do, comparison with SARSA and cliff walking">Q-learning, aprender com o que não se fez, comparação com SARSA e passeio no penhasco</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Escolher entre o caminho curto e o seguro." data-en="Choose between the short path and the safe one.">Escolher entre o caminho curto e o seguro.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Explicar o comportamento pela regra de atualização." data-en="Explain the behavior from the update rule.">Explicar o comportamento pela regra de atualização.</span></p>
-          </article>
-          <article class="m-det" id="mundo-08" data-mundo="8" aria-labelledby="mt-8">
-            <p class="m-ato"><span data-pt="Ato 3 · Rampa" data-en="Act 3 · Ramp">Ato 3 · Rampa</span></p>
-            <h3 id="mt-8"><span class="m-num"><span data-pt="Mundo 08" data-en="World 08">Mundo 08</span></span> <span data-pt="Mesa grande" data-en="Big Table">Mesa grande</span></h3>
-            <p class="m-comp" data-pt="Aproximação, Deep Q-Network (DQN), memória de repetição, rede-alvo e instabilidade" data-en="Approximation, Deep Q-Network (DQN), replay memory, target network and instability">Aproximação, Deep Q-Network (DQN), memória de repetição, rede-alvo e instabilidade</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Jogar uma mesa que não cabe em tabela." data-en="Play a table that does not fit in a table of values.">Jogar uma mesa que não cabe em tabela.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Comparar a rede com uma regra simples, em várias sementes." data-en="Compare the network with a simple rule, over several seeds.">Comparar a rede com uma regra simples, em várias sementes.</span></p>
-          </article>
-          <article class="m-det" id="mundo-09" data-mundo="9" aria-labelledby="mt-9">
-            <p class="m-ato"><span data-pt="Ato 3 · Rampa" data-en="Act 3 · Ramp">Ato 3 · Rampa</span></p>
-            <h3 id="mt-9"><span class="m-num"><span data-pt="Mundo 09" data-en="World 09">Mundo 09</span></span> <span data-pt="Estilo" data-en="Style">Estilo</span></h3>
-            <p class="m-comp" data-pt="Gradiente de política, REINFORCE, ator-crítico e PPO" data-en="Policy gradient, REINFORCE, actor-critic and PPO">Gradiente de política, REINFORCE, ator-crítico e PPO</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Ensinar um movimento contínuo e suave." data-en="Teach a smooth, continuous movement.">Ensinar um movimento contínuo e suave.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Dizer o papel de cada parte e ler a curva com a faixa." data-en="State the role of each part and read the curve with its band.">Dizer o papel de cada parte e ler a curva com a faixa.</span></p>
-          </article>
-          <article class="m-det" id="mundo-10" data-mundo="10" aria-labelledby="mt-10">
-            <p class="m-ato"><span data-pt="Ato 3 · Rampa" data-en="Act 3 · Ramp">Ato 3 · Rampa</span></p>
-            <h3 id="mt-10"><span class="m-num"><span data-pt="Mundo 10" data-en="World 10">Mundo 10</span></span> <span data-pt="Faz de conta" data-en="Imagined Games">Faz de conta</span></h3>
-            <p class="m-comp" data-pt="Modelo do mundo, planejamento, busca em árvore Monte Carlo (MCTS), jogar contra si mesmo e dados antigos" data-en="World models, planning, Monte Carlo tree search (MCTS), self-play and old data">Modelo do mundo, planejamento, busca em árvore Monte Carlo (MCTS), jogar contra si mesmo e dados antigos</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Vencer pensando antes de tocar na bola." data-en="Win by thinking before touching the ball.">Vencer pensando antes de tocar na bola.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Mostrar o estrago de um modelo errado." data-en="Show the damage a wrong model does.">Mostrar o estrago de um modelo errado.</span></p>
-          </article>
-          <article class="m-det" id="mundo-11" data-mundo="11" aria-labelledby="mt-11">
-            <p class="m-ato"><span data-pt="Ato 4 · Placar" data-en="Act 4 · Score">Ato 4 · Placar</span></p>
-            <h3 id="mt-11"><span class="m-num"><span data-pt="Mundo 11" data-en="World 11">Mundo 11</span></span> <span data-pt="Placar torto" data-en="Crooked Score">Placar torto</span></h3>
-            <p class="m-comp" data-pt="Recompensa trapaceável, segurança, simulação e realidade, preferências humanas e RLHF" data-en="Reward hacking, safety, simulation and reality, human preferences and RLHF">Recompensa trapaceável, segurança, simulação e realidade, preferências humanas e RLHF</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Consertar a mesa em que Rat pontua sem jogar." data-en="Fix the table where Rat scores without playing.">Consertar a mesa em que Rat pontua sem jogar.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Prever uma trapaça, corrigir e procurar o próximo furo." data-en="Predict a cheat, fix it and look for the next hole.">Prever uma trapaça, corrigir e procurar o próximo furo.</span></p>
-          </article>
-          <article class="m-det" id="mundo-12" data-mundo="12" aria-labelledby="mt-12">
-            <p class="m-ato"><span data-pt="Ato 4 · Placar" data-en="Act 4 · Score">Ato 4 · Placar</span></p>
-            <h3 id="mt-12"><span class="m-num"><span data-pt="Mundo 12" data-en="World 12">Mundo 12</span></span> <span data-pt="Mesa de honra" data-en="High Table">Mesa de honra</span></h3>
-            <p class="m-comp" data-pt="Projeto final: um ambiente, um agente e um relatório honesto" data-en="Final project: one environment, one agent and an honest report">Projeto final: um ambiente, um agente e um relatório honesto</p>
-            <p class="m-bloco"><b><span data-pt="Missão prática" data-en="Hands-on mission">Missão prática</span></b><span data-pt="Inaugurar a sua mesa." data-en="Open your own table.">Inaugurar a sua mesa.</span></p>
-            <p class="m-bloco"><b><span data-pt="Você sai sabendo" data-en="You’ll be able to">Você sai sabendo</span></b><span data-pt="Defender ambiente, recompensa, comparação, sementes e limites." data-en="Defend the environment, reward, comparison, seeds and limits.">Defender ambiente, recompensa, comparação, sementes e limites.</span></p>
-          </article>
-          <div class="placa-nav">
-            <button type="button" class="btn" data-passo="-1"><span data-pt="← Anterior" data-en="← Previous">← Anterior</span></button>
-            <button type="button" class="btn primario" data-passo="1"><span data-pt="Próximo →" data-en="Next →">Próximo →</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="missao" class="faixa f2">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V56 L240 34 L480 56 L720 34 L960 56 L1200 34 L1440 56 V80Z"/></svg>
-    <div class="wrap">
-      <h2><small><span data-pt="Ciclo de jogo" data-en="Game loop">Ciclo de jogo</span></small><span data-pt="Como funciona uma missão" data-en="How a mission works">Como funciona uma missão</span></h2>
-      <div class="ciclo-wrap"><svg class="ciclo-linha" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M10.0 30 30.0 70 50.0 30 70.0 70 90.0 30"/></svg><ol class="ciclo" style="--passos:5"><li class="revela"><span class="c-n">01</span><b data-pt="Jogar" data-en="Play">Jogar</b><span data-pt="E dizer o que é estado, ação, recompensa e fim." data-en="And name the state, action, reward and ending.">E dizer o que é estado, ação, recompensa e fim.</span></li><li class="revela"><span class="c-n">02</span><b data-pt="Prever" data-en="Predict">Prever</b><span data-pt="O que o agente vai aprender com essa regra." data-en="What the agent will learn from this rule.">O que o agente vai aprender com essa regra.</span></li><li class="revela"><span class="c-n">03</span><b data-pt="Programar" data-en="Code">Programar</b><span data-pt="Uma parte do agente por vez." data-en="One part of the agent at a time.">Uma parte do agente por vez.</span></li><li class="revela"><span class="c-n">04</span><b data-pt="Comparar" data-en="Compare">Comparar</b><span data-pt="Em várias sementes, contra uma regra simples." data-en="Over several seeds, against a simple rule.">Em várias sementes, contra uma regra simples.</span></li><li class="revela"><span class="c-n">05</span><b data-pt="Trapacear" data-en="Cheat">Trapacear</b><span data-pt="Achar o furo na recompensa e consertar." data-en="Find the hole in the reward and fix it.">Achar o furo na recompensa e consertar.</span></li></ol></div>
-
-      <div class="pg pg-rodadas" id="jogar" data-pergunta="rodadas">
-        <div class="pg-topo">
-          <p class="demo-tag"><span data-pt="Experimente uma missão" data-en="Try a mission">Experimente uma missão</span></p>
-          <h3 data-pt="O rato que não trocava de máquina" data-en="The rat that never switched machines">O rato que não trocava de máquina</h3>
-          <p class="pg-convite" data-pt="Uma máquina paga mais que a outra, e Rat insiste na pior. Descubra por quê e conserte a regra dele." data-en="One machine pays more than the other, and Rat sticks with the worse one. Find out why and fix his rule.">Uma máquina paga mais que a outra, e Rat insiste na pior. Descubra por quê e conserte a regra dele.</p>
-        </div>
-        <div class="pg-fala"><div class="pg-guia" aria-hidden="true"><svg viewBox="0 0 400 484" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="400" height="484" preserveAspectRatio="none"/></svg></div><div class="pg-balao"><div role="status" data-certo-pt="Boa! Olhe a bancada." data-certo-en="Nice! Look at the bench." data-errado-pt="Ainda não. Leia o motivo e tente outra." data-errado-en="Not yet. Read why and try another." data-acabou-pt="Pronto: agora ele também experimenta." data-acabou-en="Done: now he tries things too."><p data-fala><span data-pt="Você premiou o que queria?" data-en="Did you reward what you wanted?">Você premiou o que queria?</span></p><p class="so-leitor" data-fala-motivo><span data-pt="" data-en=""></span></p></div></div></div>
-        <div class="pg-rodada" data-rodada="1">
-          <div class="pg-tela">
-            <p class="pg-aviso"><span data-pt="Bancada da Dona Mola" data-en="Dona Mola’s bench">Bancada da Dona Mola</span></p>
-            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffdf6"/><text x="20" y="34" data-pt="Antes da primeira jogada" data-en="Before the first play" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#2a1016" >Antes da primeira jogada</text><rect x="20" y="56" width="150" height="128" rx="12" fill="#fff8e6" stroke="#2a1016" stroke-width="2.4"/><rect x="20" y="56" width="150" height="38" rx="12" fill="#0d5a60" /><rect x="20" y="78" width="150" height="16" rx="0" fill="#0d5a60" /><text x="95" y="82" data-pt="Esquerda" data-en="Left" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#fff" >Esquerda</text><text x="95" y="126" data-pt="média 0" data-en="average 0" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#2a1016" >média 0</text><rect x="190" y="56" width="150" height="128" rx="12" fill="#fff8e6" stroke="#2a1016" stroke-width="2.4"/><rect x="190" y="56" width="150" height="38" rx="12" fill="#8e2436" /><rect x="190" y="78" width="150" height="16" rx="0" fill="#8e2436" /><text x="265" y="82" data-pt="Direita" data-en="Right" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#fff" >Direita</text><text x="265" y="126" data-pt="média 0" data-en="average 0" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#2a1016" >média 0</text><text x="20" y="222" data-pt="Regra: jogar na maior média." data-en="Rule: play the best average." text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#2a1016" >Regra: jogar na maior média.</text><text x="20" y="248" data-pt="Empate? Vai na esquerda." data-en="A tie? Go left." text-anchor="start" font-family="inherit" font-weight="400" font-size="16" fill="#2a1016" >Empate? Vai na esquerda.</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffdf6"/><text x="20" y="34" data-pt="Depois de 500 jogadas" data-en="After 500 plays" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#2a1016" >Depois de 500 jogadas</text><rect x="20" y="56" width="150" height="128" rx="12" fill="#fff8e6" stroke="#2a1016" stroke-width="2.4"/><rect x="20" y="56" width="150" height="38" rx="12" fill="#0d5a60" /><rect x="20" y="78" width="150" height="16" rx="0" fill="#0d5a60" /><text x="95" y="82" data-pt="Esquerda" data-en="Left" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#fff" >Esquerda</text><text x="95" y="126" data-pt="500 jogadas" data-en="500 plays" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#2a1016" >500 jogadas</text><text x="95" y="158" data-pt="média 0,40" data-en="average 0.40" text-anchor="middle" font-family="inherit" font-weight="400" font-size="17" fill="#2a1016" >média 0,40</text><rect x="190" y="56" width="150" height="128" rx="12" fill="#fff8e6" stroke="#2a1016" stroke-width="2.4"/><rect x="190" y="56" width="150" height="38" rx="12" fill="#8e2436" /><rect x="190" y="78" width="150" height="16" rx="0" fill="#8e2436" /><text x="265" y="82" data-pt="Direita" data-en="Right" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#fff" >Direita</text><text x="265" y="126" data-pt="0 jogadas" data-en="0 plays" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#2a1016" >0 jogadas</text><text x="265" y="158" data-pt="média 0" data-en="average 0" text-anchor="middle" font-family="inherit" font-weight="400" font-size="17" fill="#2a1016" >média 0</text><text x="20" y="222" data-pt="A direita nunca foi testada." data-en="The right-hand machine was never tried." text-anchor="start" font-family="inherit" font-weight="700" font-size="16" fill="#2a1016" >A direita nunca foi testada.</text></svg></div></div>
-            <div class="pg-situacao"><p class="pg-antes" data-pt="A regra de Rat: jogar na máquina com a maior média e, no empate, na esquerda. As duas começam com média zero." data-en="Rat’s rule: play the machine with the best average and, on a tie, the left-hand one. Both start with an average of zero.">A regra de Rat: jogar na máquina com a maior média e, no empate, na esquerda. As duas começam com média zero.</p><p class="pg-depois" data-pt="A primeira jogada foi na esquerda. A média dela nunca fica abaixo de zero, e a direita continua com zero porque nunca foi testada." data-en="The first play went left. Its average never drops below zero, and the right-hand machine stays at zero because it was never tried.">A primeira jogada foi na esquerda. A média dela nunca fica abaixo de zero, e a direita continua com zero porque nunca foi testada.</p></div>
-          </div>
-          <div class="pg-escolha">
-            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 1 de 3" data-en="Step 1 of 3">Etapa 1 de 3</span></span> <span data-pt="Em 500 jogadas, quantas vezes ele vai jogar na direita?" data-en="In 500 plays, how many times will he play the right-hand machine?">Em 500 jogadas, quantas vezes ele vai jogar na direita?</span></h4>
-            <ul class="pg-ops">
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Ela paga mais, mas Rat não sabe. Como ele descobriria?" data-diz-en="It does pay more, but Rat doesn’t know. How would he find out?"><span data-pt="Umas 300, porque ela paga mais" data-en="About 300, because it pays more">Umas 300, porque ela paga mais</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Ela paga mais, mas Rat não sabe. Como ele descobriria?" data-en="It does pay more, but Rat doesn’t know. How would he find out?">Ela paga mais, mas Rat não sabe. Como ele descobriria?</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Ele não sorteia. Segue sempre a maior média, e o empate vai para a esquerda." data-diz-en="He doesn’t pick at random. He always follows the best average, and ties go left."><span data-pt="Umas 250, metade em cada" data-en="About 250, half on each">Umas 250, metade em cada</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Ele não sorteia. Segue sempre a maior média, e o empate vai para a esquerda." data-en="He doesn’t pick at random. He always follows the best average, and ties go left.">Ele não sorteia. Segue sempre a maior média, e o empate vai para a esquerda.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. Ele só aproveita, e nunca explora." data-diz-en="That’s it. He only exploits, and never explores."><span data-pt="Nenhuma" data-en="None">Nenhuma</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. Ele só aproveita, e nunca explora." data-en="That’s it. He only exploits, and never explores.">Isso. Ele só aproveita, e nunca explora.</span></span></button></li>
-            </ul>
-            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
-          </div>
-        </div>
-        <div class="pg-rodada" data-rodada="2" hidden>
-          <div class="pg-tela">
-            <p class="pg-aviso"><span data-pt="Bancada da Dona Mola" data-en="Dona Mola’s bench">Bancada da Dona Mola</span></p>
-            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffdf6"/><text x="20" y="34" data-pt="2.000 testes, a mesma regra" data-en="2,000 tests, the same rule" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#2a1016" >2.000 testes, a mesma regra</text><text x="20" y="66" data-pt="ponto por jogada" data-en="points per play" text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#2a1016" >ponto por jogada</text><path d="M20 90H340" stroke="#8e2436" stroke-width="3" stroke-dasharray="9 7"/><path d="M20 150H340" stroke="#0d5a60" stroke-width="5" /><path d="M20 250H340" stroke="#2a1016" stroke-width="2" /><text x="20" y="112" data-pt="0,60 seria o máximo" data-en="0.60 would be the maximum" text-anchor="start" font-family="inherit" font-weight="700" font-size="15.5" fill="#8e2436" >0,60 seria o máximo</text><text x="20" y="174" data-pt="0,40 é o que Rat consegue" data-en="0.40 is what Rat gets" text-anchor="start" font-family="inherit" font-weight="700" font-size="15.5" fill="#0d5a60" >0,40 é o que Rat consegue</text><text x="20" y="276" data-pt="teste 1" data-en="test 1" text-anchor="start" font-family="inherit" font-weight="400" font-size="15" fill="#2a1016" >teste 1</text><text x="340" y="276" data-pt="teste 2.000" data-en="test 2,000" text-anchor="end" font-family="inherit" font-weight="400" font-size="15" fill="#2a1016" >teste 2.000</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffdf6"/><text x="20" y="34" data-pt="Um círculo sem saída" data-en="A circle with no way out" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#2a1016" >Um círculo sem saída</text><rect x="40" y="58" width="280" height="44" rx="8" fill="#fff8e6" stroke="#2a1016" stroke-width="2"/><text x="180" y="86" data-pt="A direita tem média zero" data-en="Right machine: average 0" text-anchor="middle" font-family="inherit" font-weight="700" font-size="16.5" fill="#2a1016" >A direita tem média zero</text><rect x="40" y="130" width="280" height="44" rx="8" fill="#fff8e6" stroke="#2a1016" stroke-width="2"/><text x="180" y="158" data-pt="Ele escolhe a esquerda" data-en="He picks the left machine" text-anchor="middle" font-family="inherit" font-weight="700" font-size="16.5" fill="#2a1016" >Ele escolhe a esquerda</text><rect x="40" y="202" width="280" height="44" rx="8" fill="#fff8e6" stroke="#2a1016" stroke-width="2"/><text x="180" y="230" data-pt="A direita segue sem teste" data-en="Right machine: untested" text-anchor="middle" font-family="inherit" font-weight="700" font-size="16.5" fill="#2a1016" >A direita segue sem teste</text><path d="M180 108v16m-7 -8l7 8l7 -8" fill="none" stroke="#8e2436" stroke-width="3.4"/><path d="M180 180v16m-7 -8l7 8l7 -8" fill="none" stroke="#8e2436" stroke-width="3.4"/><path d="M322 224h18V80h-14m8 -8l-8 8l8 8" fill="none" stroke="#8e2436" stroke-width="3.4"/><text x="20" y="280" data-pt="E volta ao começo." data-en="And back to the start." text-anchor="start" font-family="inherit" font-weight="400" font-size="15.5" fill="#2a1016" >E volta ao começo.</text></svg></div></div>
-            <div class="pg-situacao"><p class="pg-antes" data-pt="Dona Mola repetiu o teste 2.000 vezes. A média ficou sempre perto de 0,40 ponto por jogada." data-en="Dona Mola repeated the test 2,000 times. The average was always close to 0.40 points per play.">Dona Mola repetiu o teste 2.000 vezes. A média ficou sempre perto de 0,40 ponto por jogada.</p><p class="pg-depois" data-pt="Repetir não muda o resultado. A regra impede Rat de conhecer a máquina melhor." data-en="Repeating doesn’t change the result. The rule keeps Rat from ever meeting the better machine.">Repetir não muda o resultado. A regra impede Rat de conhecer a máquina melhor.</p></div>
-          </div>
-          <div class="pg-escolha">
-            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 2 de 3" data-en="Step 2 of 3">Etapa 2 de 3</span></span> <span data-pt="O que explica esse resultado?" data-en="What explains this result?">O que explica esse resultado?</span></h4>
-            <ul class="pg-ops">
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Azar em 2.000 repetições seguidas? Procure algo que se repete em todas." data-diz-en="Bad luck in 2,000 repeats in a row? Look for something they all share."><span data-pt="Azar" data-en="Bad luck">Azar</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Azar em 2.000 repetições seguidas? Procure algo que se repete em todas." data-en="Bad luck in 2,000 repeats in a row? Look for something they all share.">Azar em 2.000 repetições seguidas? Procure algo que se repete em todas.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. Com essa regra, a direita nunca ganha uma chance." data-diz-en="That’s it. With this rule, the right-hand machine never gets a chance."><span data-pt="A regra dele" data-en="His rule">A regra dele</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. Com essa regra, a direita nunca ganha uma chance." data-en="That’s it. With this rule, the right-hand machine never gets a chance.">Isso. Com essa regra, a direita nunca ganha uma chance.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Com 5.000 jogadas, a regra continuaria mandando para a esquerda." data-diz-en="With 5,000 plays, the rule would still send him left."><span data-pt="Poucas jogadas" data-en="Too few plays">Poucas jogadas</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Com 5.000 jogadas, a regra continuaria mandando para a esquerda." data-en="With 5,000 plays, the rule would still send him left.">Com 5.000 jogadas, a regra continuaria mandando para a esquerda.</span></span></button></li>
-            </ul>
-            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
-          </div>
-        </div>
-        <div class="pg-rodada" data-rodada="3" hidden>
-          <div class="pg-tela">
-            <p class="pg-aviso"><span data-pt="Bancada da Dona Mola" data-en="Dona Mola’s bench">Bancada da Dona Mola</span></p>
-            <div class="pg-arte" aria-hidden="true"><div class="pg-antes"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffdf6"/><text x="20" y="34" data-pt="A regra de Rat, em Python" data-en="Rat’s rule, in Python" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#2a1016" >A regra de Rat, em Python</text><text x="18" y="76" data-pt="def escolher(medias):" data-en="def choose(averages):" text-anchor="start" font-family="JetBrains Mono, monospace" font-weight="500" font-size="13.6" fill="#2a1016" xml:space="preserve">def escolher(medias):</text><text x="18" y="101" data-pt="    if ???:" data-en="    if ???:" text-anchor="start" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13.6" fill="#2a1016" xml:space="preserve">    if ???:</text><text x="18" y="126" data-pt="        ???" data-en="        ???" text-anchor="start" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13.6" fill="#2a1016" xml:space="preserve">        ???</text><text x="18" y="151" data-pt="    return maior(medias)" data-en="    return best(averages)" text-anchor="start" font-family="JetBrains Mono, monospace" font-weight="500" font-size="13.6" fill="#2a1016" xml:space="preserve">    return maior(medias)</text><text x="20" y="214" data-pt="Falta uma linha que mande" data-en="One line is missing: it should" text-anchor="start" font-family="inherit" font-weight="400" font-size="16" fill="#2a1016" >Falta uma linha que mande</text><text x="20" y="238" data-pt="Rat testar a outra máquina." data-en="make Rat try the other machine." text-anchor="start" font-family="inherit" font-weight="400" font-size="16" fill="#2a1016" >Rat testar a outra máquina.</text></svg></div><div class="pg-depois"><svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><rect width="360" height="300" fill="#fffdf6"/><text x="20" y="34" data-pt="Pontos por jogada" data-en="Points per play" text-anchor="start" font-family="inherit" font-weight="700" font-size="18" fill="#2a1016" >Pontos por jogada</text><text x="20" y="76" data-pt="Só a maior média" data-en="Best average only" text-anchor="start" font-family="inherit" font-weight="700" font-size="15.5" fill="#2a1016" >Só a maior média</text><rect x="20" y="86" width="166.66666666666669" height="24" rx="3" fill="#0d5a60" /><text x="280" y="104" data-pt="0,40" data-en="0.40" text-anchor="start" font-family="inherit" font-weight="700" font-size="17" fill="#2a1016" >0,40</text><text x="20" y="142" data-pt="Epsilon-greedy, 10% ao acaso" data-en="Epsilon-greedy, 10% at random" text-anchor="start" font-family="inherit" font-weight="700" font-size="15.5" fill="#2a1016" >Epsilon-greedy, 10% ao acaso</text><rect x="20" y="152" width="237.5" height="24" rx="3" fill="#8e2436" /><text x="280" y="170" data-pt="0,57" data-en="0.57" text-anchor="start" font-family="inherit" font-weight="700" font-size="17" fill="#2a1016" >0,57</text><text x="20" y="208" data-pt="Máximo possível" data-en="Best possible" text-anchor="start" font-family="inherit" font-weight="700" font-size="15.5" fill="#2a1016" >Máximo possível</text><rect x="20" y="218" width="250.0" height="24" rx="3" fill="#6d5a4c" /><text x="280" y="236" data-pt="0,60" data-en="0.60" text-anchor="start" font-family="inherit" font-weight="700" font-size="17" fill="#2a1016" >0,60</text><text x="20" y="278" data-pt="Explorar custa 0,03 e vale 0,17." data-en="Exploring costs 0.03 and earns 0.17." text-anchor="start" font-family="inherit" font-weight="400" font-size="15.5" fill="#2a1016" >Explorar custa 0,03 e vale 0,17.</text></svg></div></div>
-            <div class="pg-situacao"><p class="pg-antes" data-pt="O máximo possível seria 0,60, jogando sempre na direita. Rat precisa descobrir isso sozinho." data-en="The best possible would be 0.60, always playing the right-hand machine. Rat has to find that out on his own.">O máximo possível seria 0,60, jogando sempre na direita. Rat precisa descobrir isso sozinho.</p><p class="pg-depois" data-pt="Com epsilon-greedy, a média sobe para cerca de 0,57. Os 0,03 que faltam são o preço de continuar testando." data-en="With epsilon-greedy, the average rises to about 0.57. The missing 0.03 is the price of still testing.">Com epsilon-greedy, a média sobe para cerca de 0,57. Os 0,03 que faltam são o preço de continuar testando.</p></div>
-          </div>
-          <div class="pg-escolha">
-            <h4 tabindex="-1"><span class="pg-conta"><span data-pt="Etapa 3 de 3" data-en="Step 3 of 3">Etapa 3 de 3</span></span> <span data-pt="Qual mudança na regra ajuda mais?" data-en="Which change to the rule helps most?">Qual mudança na regra ajuda mais?</span></h4>
-            <ul class="pg-ops">
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Ele conheceria as duas, mas nunca usaria o que aprendeu. A média ficaria perto de 0,50." data-diz-en="He would get to know both, but never use what he learned. The average would stay near 0.50."><span data-pt="Sortear a máquina em todas as jogadas" data-en="Pick a machine at random every time">Sortear a máquina em todas as jogadas</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Ele conheceria as duas, mas nunca usaria o que aprendeu. A média ficaria perto de 0,50." data-en="He would get to know both, but never use what he learned. The average would stay near 0.50.">Ele conheceria as duas, mas nunca usaria o que aprendeu. A média ficaria perto de 0,50.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="1" data-diz-pt="Isso. É a regra epsilon-greedy: aproveita quase sempre e explora um pouco." data-diz-en="That’s it. This is the epsilon-greedy rule: exploit almost always and explore a little."><span data-pt="Escolher ao acaso em 10% das jogadas" data-en="Pick at random on 10% of plays">Escolher ao acaso em 10% das jogadas</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Isso. É a regra epsilon-greedy: aproveita quase sempre e explora um pouco." data-en="That’s it. This is the epsilon-greedy rule: exploit almost always and explore a little.">Isso. É a regra epsilon-greedy: aproveita quase sempre e explora um pouco.</span></span></button></li>
-              <li><button type="button" class="pg-op" data-certa="0" data-diz-pt="Melhora um pouco, mas ele largaria a melhor máquina a cada derrota." data-diz-en="It helps a little, but he would leave the better machine after every loss."><span data-pt="Trocar de máquina sempre que perder" data-en="Switch machines after every loss">Trocar de máquina sempre que perder</span><span class="pg-marca" hidden><span data-pt="Resposta certa" data-en="Right answer">Resposta certa</span></span><span class="pg-porque" aria-hidden="true" hidden><span data-pt="Melhora um pouco, mas ele largaria a melhor máquina a cada derrota." data-en="It helps a little, but he would leave the better machine after every loss.">Melhora um pouco, mas ele largaria a melhor máquina a cada derrota.</span></span></button></li>
-            </ul>
-            <button type="button" class="btn primario" data-segue hidden><span data-pt="Continuar" data-en="Continue">Continuar</span></button>
-          </div>
-        </div>
-        <div class="pg-fim" data-fim hidden>
-            <div class="pg-amigo" aria-hidden="true"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-mola.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
-            
-            <h4 data-pt="Regra consertada" data-en="Rule fixed">Regra consertada</h4>
-            <p data-pt="Você previu, descartou o azar e trocou a regra. No jogo, você também faz a exploração diminuir com o tempo." data-en="You predicted, ruled out bad luck and changed the rule. In the game, you also make exploration shrink over time.">Você previu, descartou o azar e trocou a regra. No jogo, você também faz a exploração diminuir com o tempo.</p>
-            <button type="button" class="btn contorno" data-denovo><span data-pt="Jogar de novo" data-en="Play again">Jogar de novo</span></button>
-          </div>
-        <noscript><p>Para jogar aqui, ligue o JavaScript do navegador.</p></noscript>
-      </div>
-      <details class="pg-mais"><summary><span data-pt="Como essa missão funciona no jogo" data-en="How this mission works in the game">Como essa missão funciona no jogo</span></summary>
-          <ol class="demo-linha">
-            <li><h4 data-pt="A situação" data-en="The situation">A situação</h4><p data-pt="Há duas máquinas. A da esquerda dá ponto em 40% das jogadas; a da direita, em 60%. Rat não sabe disso. A regra dele parece sensata: jogar sempre na que tem a maior média até agora." data-en="There are two machines. The left-hand one scores on 40% of plays; the right-hand one, on 60%. Rat doesn’t know that. His rule sounds sensible: always play the one with the best average so far.">Há duas máquinas. A da esquerda dá ponto em 40% das jogadas; a da direita, em 60%. Rat não sabe disso. A regra dele parece sensata: jogar sempre na que tem a maior média até agora.</p></li>
-            <li><h4 data-pt="O que você faz" data-en="What you do">O que você faz</h4><p data-pt="Você prevê o que ele fará em 500 jogadas, roda, descarta a explicação do azar e muda a regra para epsilon-greedy." data-en="You predict what he will do in 500 plays, run it, rule out bad luck and change the rule to epsilon-greedy.">Você prevê o que ele fará em 500 jogadas, roda, descarta a explicação do azar e muda a regra para epsilon-greedy.</p></li>
-            <li class="ok"><h4 data-pt="Como sabe que acertou" data-en="How you know you got it">Como sabe que acertou</h4><p data-pt="Você explica por que aproveitar sem explorar trava, mede o custo de explorar e propõe uma forma de reduzi-lo com o tempo." data-en="You explain why exploiting without exploring gets stuck, measure the cost of exploring and propose a way to reduce it over time.">Você explica por que aproveitar sem explorar trava, mede o custo de explorar e propõe uma forma de reduzi-lo com o tempo.</p></li>
-            <li><h4 data-pt="E se mudar?" data-en="What if it changes?">E se mudar?</h4><p data-pt="E se Rat explorar bastante, bater o recorde e nunca terminar a partida? Ele achou dois bumpers que dão pontos para sempre. Explorar mais não resolve: a recompensa premiava pontos, e o que se queria era chegar ao fim." data-en="What if Rat explores a lot, breaks the record and never finishes the game? He found two bumpers that score forever. More exploring won’t help: the reward paid for points, and what you wanted was to reach the end.">E se Rat explorar bastante, bater o recorde e nunca terminar a partida? Ele achou dois bumpers que dão pontos para sempre. Explorar mais não resolve: a recompensa premiava pontos, e o que se queria era chegar ao fim.</p></li>
-          </ol>
-      </details>
-    </div>
-  </section>
-
-  <section id="personagens" class="faixa f0">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V56 L240 34 L480 56 L720 34 L960 56 L1200 34 L1440 56 V80Z"/></svg>
-    <div class="wrap">
-      <h2><small><span data-pt="Personagens" data-en="Characters">Personagens</span></small><span data-pt="Quem está no fliperama" data-en="Who is at the arcade">Quem está no fliperama</span></h2>
-      <div class="palco">
-        <div class="palco-arte" aria-hidden="true"><svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ></svg></div>
-        <ul class="pers"><li class="revela" style="--c:#8e2436">
-          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-rat.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
-          <h3>Rat</h3><p class="p-papel" data-pt="Guia · rato⁠-⁠castanho" data-en="Guide · brown rat">Guia · rato⁠-⁠castanho</p><p class="p-desc" data-pt="Fareja cada canto da mesa antes de repetir um caminho e usa uma mola velha como cinto. É um pouco trapaceiro. Pergunta: você premiou o que queria?" data-en="He sniffs every corner of the table before repeating a path and wears an old spring as a belt. He is a bit of a cheat. He asks: did you reward what you wanted?">Fareja cada canto da mesa antes de repetir um caminho e usa uma mola velha como cinto. É um pouco trapaceiro. Pergunta: você premiou o que queria?</p>
-        </li><li class="revela" style="--c:#8e2436">
-          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-mola.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
-          <h3>Dona Mola</h3><p class="p-papel" data-pt="Mecânica · tartaruga" data-en="Mechanic · turtle">Mecânica · tartaruga</p><p class="p-desc" data-pt="Conserta as máquinas e conhece cada regra. Entre um método famoso e um simples que funciona, fica com o simples." data-en="She fixes the machines and knows every rule. Between a famous method and a simple one that works, she takes the simple one.">Conserta as máquinas e conhece cada regra. Entre um método famoso e um simples que funciona, fica com o simples.</p>
-        </li><li class="revela" style="--c:#8e2436">
-          <div class="p-rosto"><svg viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" ><image href="img/arte/p-zip.webp" width="360" height="440" preserveAspectRatio="none"/></svg></div>
-          <h3>Zip</h3><p class="p-papel" data-pt="Impaciente · beija⁠-⁠flor" data-en="Impatient · hummingbird">Impaciente · beija⁠-⁠flor</p><p class="p-desc" data-pt="Só quer a recompensa imediata. Ajuda a ver o que se perde quando ninguém olha para a jogada seguinte." data-en="Only wants the immediate reward. Zip helps you see what is lost when nobody looks at the next play.">Só quer a recompensa imediata. Ajuda a ver o que se perde quando ninguém olha para a jogada seguinte.</p>
-        </li></ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="projeto" class="faixa f1">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V56 L240 34 L480 56 L720 34 L960 56 L1200 34 L1440 56 V80Z"/></svg>
-    <div class="wrap final">
-      <div class="revela">
-        <h2><small><span data-pt="Projeto final" data-en="Final project">Projeto final</span></small><span data-pt="A minha mesa" data-en="My own table">A minha mesa</span></h2>
-        <p data-pt="Você cria um ambiente pequeno, com estado, ações, recompensa e fim, e treina um agente nele. O tema pode ser um elevador, um semáforo ou um jogo de tabuleiro. A entrega compara o agente com uma regra simples e com o acaso, em pelo menos cinco sementes, mostra uma trapaça corrigida e diz se o aprendizado por reforço era mesmo necessário." data-en="You create a small environment, with state, actions, reward and an ending, and train an agent in it. The theme can be an elevator, a traffic light or a board game. You compare the agent with a simple rule and with chance, over at least five seeds, show one cheat you fixed and say whether reinforcement learning was needed at all.">Você cria um ambiente pequeno, com estado, ações, recompensa e fim, e treina um agente nele. O tema pode ser um elevador, um semáforo ou um jogo de tabuleiro. A entrega compara o agente com uma regra simples e com o acaso, em pelo menos cinco sementes, mostra uma trapaça corrigida e diz se o aprendizado por reforço era mesmo necessário.</p>
-        <ul class="rubrica"><li class="revela" style="--peso:30"><b data-pt="Problema" data-en="Problem">Problema</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">30%</span><span class="r-ev" data-pt="Bem descrito, com a recompensa testada." data-en="Well described, with the reward tested.">Bem descrito, com a recompensa testada.</span></li><li class="revela" style="--peso:30"><b data-pt="Método" data-en="Method">Método</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">30%</span><span class="r-ev" data-pt="Correto e proporcional ao problema." data-en="Correct and in proportion to the problem.">Correto e proporcional ao problema.</span></li><li class="revela" style="--peso:25"><b data-pt="Avaliação" data-en="Evaluation">Avaliação</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">25%</span><span class="r-ev" data-pt="Várias sementes e comparação simples." data-en="Several seeds and a simple comparison.">Várias sementes e comparação simples.</span></li><li class="revela" style="--peso:15"><b data-pt="Explicação" data-en="Explanation">Explicação</b><span class="r-barra" aria-hidden="true"><i></i></span><span class="r-peso">15%</span><span class="r-ev" data-pt="Do comportamento e dos limites." data-en="Of the behavior and its limits.">Do comportamento e dos limites.</span></li></ul>
-        <p class="nota" data-pt="Proposta de certificado: missões essenciais dos 12 mundos e projeto com pelo menos 75% na rubrica. É um certificado de conclusão de curso livre." data-en="Proposed certificate: the essential missions of all 12 worlds and a project with at least 75% on the rubric. It is a free-course completion certificate.">Proposta de certificado: missões essenciais dos 12 mundos e projeto com pelo menos 75% na rubrica. É um certificado de conclusão de curso livre.</p>
-      </div>
-      <div class="revela mvp">
-        <h2><small><span data-pt="Primeira versão" data-en="First version">Primeira versão</span></small><span data-pt="Por onde o jogo começa" data-en="Where the game starts">Por onde o jogo começa</span></h2>
-        <p data-pt="O primeiro recorte traz os mundos 1 a 5, da primeira ficha à equação de Bellman, e uma oficina com mesas pequenas." data-en="The first slice brings worlds 1 to 5, from the first coin to the Bellman equation, and a workshop with small tables.">O primeiro recorte traz os mundos 1 a 5, da primeira ficha à equação de Bellman, e uma oficina com mesas pequenas.</p>
-        <ul class="chips"><li><span data-pt="Primeira ficha" data-en="First Coin">Primeira ficha</span></li><li><span data-pt="Duas máquinas" data-en="Two Machines">Duas máquinas</span></li><li><span data-pt="Boa dúvida" data-en="Smart Doubt">Boa dúvida</span></li><li><span data-pt="Mapa da mesa" data-en="Table Map">Mapa da mesa</span></li><li><span data-pt="Olhar adiante" data-en="Looking Ahead">Olhar adiante</span></li></ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="principios" class="faixa f0">
-    <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V56 L240 34 L480 56 L720 34 L960 56 L1200 34 L1440 56 V80Z"/></svg>
-    <div class="wrap">
-      <h2><small><span data-pt="Princípios" data-en="Principles">Princípios</span></small><span data-pt="Pontos não são o objetivo" data-en="Points are not the goal">Pontos não são o objetivo</span></h2>
-      <ul class="princ"><li class="revela"><span class="pr-n" aria-hidden="true">01</span><b data-pt="Dois placares" data-en="Two scoreboards">Dois placares</b><span data-pt="Um mostra a recompensa do agente. O outro, o que se queria de verdade. Quando eles se separam, há algo errado na recompensa." data-en="One shows the agent’s reward. The other, what you really wanted. When they drift apart, something is wrong with the reward.">Um mostra a recompensa do agente. O outro, o que se queria de verdade. Quando eles se separam, há algo errado na recompensa.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">02</span><b data-pt="Uma boa partida pode ser sorte" data-en="One good game can be luck">Uma boa partida pode ser sorte</b><span data-pt="Todo agente é avaliado em várias sementes e contra uma regra simples." data-en="Every agent is evaluated over several seeds and against a simple rule.">Todo agente é avaliado em várias sementes e contra uma regra simples.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">03</span><b data-pt="Sem aposta" data-en="No gambling">Sem aposta</b><span data-pt="Não há dinheiro, ficha comprada, sorteio nem prêmio por voltar todo dia. As luzes nunca piscam." data-en="There is no money, no paid coins, no prize draws and no reward for coming back every day. The lights never flash.">Não há dinheiro, ficha comprada, sorteio nem prêmio por voltar todo dia. As luzes nunca piscam.</span></li><li class="revela"><span class="pr-n" aria-hidden="true">04</span><b data-pt="Caderno no Google Colab" data-en="Google Colab notebook">Caderno no Google Colab</b><span data-pt="Os treinos maiores, de DQN e PPO, terão cadernos com Gymnasium e Stable-Baselines3. É um complemento: missões e certificado não dependem dele." data-en="Bigger training runs, for DQN and PPO, will come as notebooks with Gymnasium and Stable-Baselines3. It is an extra: missions and the certificate don’t depend on it.">Os treinos maiores, de DQN e PPO, terão cadernos com Gymnasium e Stable-Baselines3. É um complemento: missões e certificado não dependem dele.</span></li></ul>
-      <div class="enquanto">
-        <div><h3 data-pt="Quer começar hoje?" data-en="Want to start today?">Quer começar hoje?</h3><p data-pt="O Coral.py já está no ar e é gratuito: aprenda Python do zero, a linguagem usada neste curso." data-en="Coral.py is already live and free: learn Python from scratch, the language used in this course.">O Coral.py já está no ar e é gratuito: aprenda Python do zero, a linguagem usada neste curso.</p></div>
-        <a class="btn primario" href="/coral-py/"><span data-pt="Jogar o Coral.py" data-en="Play Coral.py">Jogar o Coral.py</span></a>
-      </div>
-    </div>
-  </section>
 </main>
-
-<footer class="rodape">
-  <svg class="divisor " viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 80 V56 L240 34 L480 56 L720 34 L960 56 L1200 34 L1440 56 V80Z"/></svg>
-  <div class="wrap rodape-in">
-    <div class="rodape-guia" aria-hidden="true"><svg viewBox="0 0 400 484" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" ><image href="img/arte/guia.webp" width="400" height="484" preserveAspectRatio="none"/></svg></div>
-    <div>
-    <p><a class="marca" href="#inicio"><img src="img/favicon.svg" alt="" width="28" height="28"><span>Rat<b>.rl</b></span></a></p>
-    <p data-pt="Rat.rl é uma proposta para a próxima leva da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho, sem data de lançamento: esta ementa pode mudar." data-en="Rat.rl is a proposal for the next batch of Code Fauna, a free and open source collection of games to learn technology. The game is still being designed, with no release date: this syllabus may change.">Rat.rl é uma proposta para a próxima leva da Code Fauna, uma coleção gratuita e open source de jogos para aprender tecnologia. O jogo ainda está em desenho, sem data de lançamento: esta ementa pode mudar.</p>
-    <p class="links"><a href="/code-fauna/"><span data-pt="Todos os jogos da Code Fauna" data-en="All Code Fauna games">Todos os jogos da Code Fauna</span></a><a href="/code-fauna/privacidade/"><span data-pt="Privacidade" data-en="Privacy">Privacidade</span></a><a href="/code-fauna/termos/"><span data-pt="Termos de uso" data-en="Terms of use">Termos de uso</span></a></p>
-    <p class="licenca" data-pt="Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0." data-en="Code under AGPL-3.0, content and art under CC BY-NC-SA 4.0.">Código sob AGPL-3.0, conteúdo e arte sob CC BY-NC-SA 4.0.</p><p class="licenca" data-pt="Animal e algoritmo não aprendem do mesmo jeito. O rato do labirinto é a imagem clássica do assunto, e o jogo trata com respeito os animais de laboratório." data-en="Animals and algorithms don’t learn the same way. The rat in the maze is the classic image of the field, and the game treats laboratory animals with respect.">Animal e algoritmo não aprendem do mesmo jeito. O rato do labirinto é a imagem clássica do assunto, e o jogo trata com respeito os animais de laboratório.</p>
-    </div>
-  </div>
-</footer>
-<script src="js/site.js?v=1"></script>
+<noscript><p class="carregando">O jogo precisa de JavaScript. As <a href="aulas/">aulas para ler</a> funcionam sem ele.</p></noscript>
+<script type="module" src="js/jogo/app.js"></script>
 </body>
 </html>
